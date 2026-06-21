@@ -1,0 +1,2649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Modul Jaringan: LAN, MAN, WAN</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #4F46E5; /* Indigo */
+            --secondary: #0ea5e9; /* Light Blue */
+            --accent: #f43f5e; /* Rose */
+            --bg-body: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,0.05) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.05) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,0.05) 0, transparent 50%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* ===== GAMIFICATION HUD ===== */
+        .hud-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: var(--glass-shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .hud-container:hover {
+            transform: scale(1.05) translateY(-2px);
+        }
+
+        .hud-profile {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+            border: 2px solid white;
+            position: relative;
+        }
+
+        .hud-level-badge {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.6em;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 2px solid white;
+            font-weight: 800;
+        }
+
+        .hud-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hud-title {
+            font-size: 0.75em;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hud-xp-bar {
+            width: 120px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hud-xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .hud-xp-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+
+        .hud-xp-text {
+            font-size: 0.7em;
+            font-weight: 600;
+            color: var(--primary);
+            align-self: flex-end;
+        }
+
+        /* ===== TOAST NOTIFICATIONS ===== */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            font-size: 1.5em;
+        }
+
+        .toast-content p {
+            margin: 0;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            color: white;
+            padding: 80px 20px 60px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0 0 40px 40px;
+            box-shadow: 0 20px 40px rgba(49, 46, 129, 0.2);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(14,165,233,0.2) 0%, transparent 70%);
+            top: -200px;
+            right: -100px;
+            border-radius: 50%;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(244,63,94,0.15) 0%, transparent 70%);
+            bottom: -150px;
+            left: -100px;
+            border-radius: 50%;
+        }
+
+        .hero-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85em;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+            color: #bae6fd;
+        }
+
+        .hero h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #fff, #bae6fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1em;
+            color: #cbd5e1;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        /* ===== NAVIGATION PILLS ===== */
+        .nav-container {
+            max-width: 1000px;
+            margin: -30px auto 40px;
+            background: var(--bg-card);
+            backdrop-filter: blur(15px);
+            padding: 10px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            position: relative;
+            z-index: 10;
+            border: 1px solid white;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scrollbar-width: none; /* Firefox */
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; } /* Chrome */
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            font-size: 0.95em;
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-btn i {
+            font-size: 1.4em;
+            transition: transform 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+            background: rgba(79, 70, 229, 0.05);
+        }
+
+        .tab-btn:hover i {
+            transform: translateY(-3px);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+        
+        .tab-btn.active i {
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeSlideUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== CARDS & PANELS ===== */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--glass-shadow);
+            border: 1px solid var(--glass-border);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-title {
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lead-text {
+            font-size: 1.15em;
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 35px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== GRID LAYOUTS ===== */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .bento-cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .bento-cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+        .bento-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        }
+
+        .bento-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .bento-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .bento-card h3 {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .bento-card p {
+            font-size: 0.95em;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* ===== ANIMATED SVG DIAGRAMS ===== */
+        .svg-container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .data-packet {
+            stroke-dasharray: 6 12;
+            animation: dash 1.5s linear infinite;
+        }
+        
+        .pulse-node {
+            transform-origin: center;
+            animation: pulse-svg 2s infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: -18; }
+        }
+
+        @keyframes pulse-svg {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        /* ===== MINI GAME (DRAG & DROP) ===== */
+        .game-board {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px dashed #cbd5e1;
+            margin-top: 20px;
+        }
+
+        .drag-zone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+            min-height: 60px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 15px;
+        }
+
+        .draggable-item {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--primary);
+            cursor: grab;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .draggable-item:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .drop-zones-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .drop-zone {
+            background: #f8fafc;
+            border: 2px dashed #94a3b8;
+            border-radius: 16px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background: #eff6ff;
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .drop-zone h4 {
+            font-size: 1.2em;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            width: 100%;
+            text-align: center;
+        }
+
+        .dropped-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .draggable-item.correct {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+            pointer-events: none;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ===== QUIZ SECTION ===== */
+        .quiz-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid #f1f5f9;
+        }
+
+        .quiz-card h4 {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            background: #f8fafc;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+        }
+
+        .option-input {
+            display: none;
+        }
+
+        .option-input:checked + .option-label {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .evaluation-box {
+            animation: fadeSlideUp 0.4s ease forwards;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 0.95em;
+            line-height: 1.5;
+            background: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* ===== MEMORY GAME ===== */
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            perspective: 1000px;
+            margin-top: 20px;
+        }
+        .memory-card {
+            width: 100%;
+            height: 120px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+        .memory-card.flip {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            padding: 10px;
+        }
+        .memory-card-front {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 2em;
+        }
+        .memory-card-back {
+            background: white;
+            color: var(--text-main);
+            transform: rotateY(180deg);
+            border: 2px solid var(--primary);
+            font-size: 1.1em;
+        }
+
+
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { padding: 60px 15px 40px; border-radius: 0 0 25px 25px; }
+            .hero h1 { font-size: 2em; }
+            .hero-badge { font-size: 0.75em; padding: 6px 15px; }
+            .bento-cols-3, .bento-cols-2 { grid-template-columns: 1fr !important; }
+            .drop-zones-grid { grid-template-columns: 1fr; }
+            .glass-panel { padding: 20px; }
+            .nav-tabs { padding-bottom: 10px; }
+            .hud-container { top: 10px; right: 10px; padding: 8px 12px; max-width: 220px; }
+            .hud-xp-bar { width: 70px; }
+            .hud-title { font-size: 0.65em; }
+            .memory-game { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .memory-card { height: 100px; }
+            .memory-card-front { font-size: 1.5em; }
+            .memory-card-back { font-size: 0.9em; padding: 5px; }
+            .rj45-connector { width: 100%; max-width: 360px; height: 120px; }
+            .rj45-connector::before { font-size: 0.75em; top: -25px; }
+            .wire-pick { width: 45px; height: 45px; }
+            .crimp-actions { flex-direction: column; width: 100%; }
+            .sim-action-btn, .sim-mode-btn { width: 100%; justify-content: center; }
+            .section-title { font-size: 1.5em; flex-wrap: wrap; }
+            .cmd-input-line { flex-direction: column; align-items: stretch; }
+            .cmd-input { margin-top: 5px; }
+            .sim-canvas { min-height: 250px; }
+        }
+    
+        /* ===== GLOSSARY (KAMUS) ===== */
+        .glossary-btn {
+            position: fixed; bottom: 20px; left: 20px; z-index: 100;
+            background: var(--text-main); color: white; border: none;
+            width: 50px; height: 50px; border-radius: 50%; font-size: 1.5em;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .glossary-btn:hover { transform: scale(1.1); background: var(--primary); }
+        .glossary-panel {
+            position: fixed; top: 0; left: -350px; width: 350px; max-width: 100vw; height: 100vh;
+            background: white; z-index: 1000; box-shadow: 5px 0 25px rgba(0,0,0,0.1);
+            transition: left 0.4s cubic-bezier(0.175, 0.885, 0.32, 1);
+            display: flex; flex-direction: column;
+        }
+        .glossary-panel.open { left: 0; }
+        .glossary-header {
+            padding: 20px; background: var(--primary); color: white;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .glossary-close { background: none; border: none; color: white; font-size: 1.5em; cursor: pointer; }
+        .glossary-search { padding: 15px; border-bottom: 1px solid #e2e8f0; }
+        .glossary-search input {
+            width: 100%; padding: 10px 15px; border-radius: 8px; border: 1px solid #cbd5e1;
+            outline: none; font-family: inherit;
+        }
+        .glossary-list { flex: 1; overflow-y: auto; padding: 15px; }
+        .glossary-item { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #e2e8f0; }
+        .glossary-item h4 { color: var(--primary); margin-bottom: 5px; }
+        .glossary-item p { font-size: 0.9em; color: var(--text-light); }
+
+        /* ===== PROGRESS BAR COMPLETION ===== */
+        .completion-container {
+            max-width: 1000px; margin: 0 auto 20px; padding: 0 20px;
+            display: flex; align-items: center; gap: 15px;
+        }
+        .completion-text { font-weight: 700; color: var(--text-main); font-size: 0.9em; white-space: nowrap; }
+        .completion-bar-bg { flex: 1; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+        .completion-bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); width: 0%; transition: width 0.5s ease; }
+
+        /* ===== CMD SIMULATOR ===== */
+        .cmd-simulator {
+            background: #0f172a; border-radius: 8px; padding: 15px;
+            font-family: 'Consolas', 'Courier New', monospace; color: #22c55e;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); margin-top: 20px;
+        }
+        .cmd-header {
+            display: flex; gap: 5px; margin-bottom: 10px;
+            border-bottom: 1px solid #334155; padding-bottom: 10px;
+        }
+        .cmd-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .cmd-body { font-size: 0.9em; min-height: 150px; }
+        .cmd-input-line { display: flex; align-items: center; gap: 8px; }
+        .cmd-input {
+            background: transparent; border: none; color: #22c55e; outline: none;
+            font-family: inherit; font-size: 1em; flex: 1;
+        }
+        .cmd-output { margin-top: 10px; white-space: pre-wrap; line-height: 1.4; color: #cbd5e1; }
+
+        /* ===== TTS BUTTON ===== */
+        .tts-btn {
+            background: #f1f5f9; color: var(--primary); border: 1px solid #cbd5e1;
+            padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.45em;
+            transition: all 0.2s; margin-left: 10px; display: inline-flex; align-items: center; gap: 5px;
+            vertical-align: middle;
+        }
+        .tts-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+    
+        /* ===== SIMULATION MENU ===== */
+        .sim-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            margin-top: 20px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        
+        @media (max-width: 900px) {
+            .sim-container { grid-template-columns: 1fr; }
+        }
+
+        .sim-controls {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sim-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sim-mode-btn {
+            background: white;
+            border: 2px solid #cbd5e1;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sim-mode-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .sim-mode-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .sim-log {
+            flex-grow: 1;
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 15px;
+            color: #22c55e;
+            font-family: monospace;
+            font-size: 0.85em;
+            overflow-y: auto;
+            min-height: 200px;
+            max-height: 300px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .sim-log-item {
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 5px;
+        }
+
+        .sim-log-item span.time { color: #64748b; margin-right: 8px; }
+        .sim-log-item span.info { color: #38bdf8; }
+        .sim-log-item span.success { color: #22c55e; }
+        .sim-log-item span.warning { color: #eab308; }
+
+        .sim-action-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            transition: transform 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .sim-action-btn:hover { transform: translateY(-2px); }
+        .sim-action-btn:disabled { background: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .sim-canvas {
+            background: #1e293b;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        .sim-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .sim-view.active {
+            display: block;
+            opacity: 1;
+            animation: fadeInSim 0.5s ease forwards;
+        }
+        
+        @keyframes fadeInSim { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* SVG Animation Classes */
+        .sim-path { stroke: #334155; stroke-width: 3; fill: none; }
+        .sim-path-active { stroke: #38bdf8; stroke-width: 3; fill: none; stroke-dasharray: 5 10; animation: dashMove 1s linear infinite; }
+        
+        .sim-packet {
+            fill: #fcd34d;
+            stroke: #fff;
+            stroke-width: 2;
+            opacity: 0;
+        }
+
+        @keyframes dashMove { to { stroke-dashoffset: -15; } }
+
+    
+        /* ===== GAME 3: CRIMPING SIMULATOR ===== */
+        .crimping-board {
+            background: #1e293b;
+            border-radius: 24px;
+            padding: 40px 20px;
+            margin-top: 20px;
+            box-shadow: inset 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .rj45-connector {
+            width: 100%;
+            max-width: 360px;
+            height: 150px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+            border: 4px solid #94a3b8;
+            border-radius: 12px 12px 0 0;
+            border-bottom: none;
+            display: flex;
+            justify-content: space-evenly;
+            padding: 15px 8px 0;
+            position: relative;
+            box-shadow: 0 -10px 20px rgba(0,0,0,0.2);
+        }
+
+        .rj45-connector::before {
+            content: 'RJ-45 (T568B)';
+            position: absolute;
+            top: -30px;
+            color: #94a3b8;
+            font-weight: bold;
+            font-size: 0.85em;
+            letter-spacing: 2px;
+        }
+        
+        .rj45-pin-slot {
+            width: 32px;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            border-radius: 4px 4px 0 0;
+            border: 1px dashed #475569;
+            display: flex;
+            align-items: flex-end;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rj45-pin-slot:hover { background: rgba(255,255,255,0.1); border-color: #cbd5e1; }
+        
+        .wire-item {
+            width: 28px;
+            height: 95%;
+            border-radius: 4px 4px 0 0;
+            margin: 0 auto;
+            box-shadow: inset -3px 0 10px rgba(0,0,0,0.4), inset 3px 0 5px rgba(255,255,255,0.4);
+            animation: slideUpWire 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        
+        @keyframes slideUpWire { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .wire-source-container {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px dashed #475569;
+        }
+
+        .wire-pick {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4), inset 0 0 10px rgba(255,255,255,0.5);
+            transition: all 0.2s;
+            border: 4px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wire-pick:hover { transform: scale(1.15) translateY(-5px); box-shadow: 0 12px 20px rgba(0,0,0,0.5); }
+        .wire-pick.used { opacity: 0.15; pointer-events: none; filter: grayscale(100%); transform: scale(0.8); }
+
+        /* UTP Colors Detailed */
+        .color-po { background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #f97316 10px, #f97316 20px); }
+        .color-o { background: #ea580c; }
+        .color-ph { background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #16a34a 10px, #16a34a 20px); }
+        .color-b { background: #2563eb; }
+        .color-pb { background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #3b82f6 10px, #3b82f6 20px); }
+        .color-h { background: #15803d; }
+        .color-pc { background: repeating-linear-gradient(45deg, #f8fafc, #f8fafc 10px, #854d0e 10px, #854d0e 20px); }
+        .color-c { background: #713f12; }
+
+        .crimp-actions { margin-top: 30px; display: flex; gap: 15px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- GAMIFICATION HUD -->
+    <div class="hud-container" onclick="showToast('🏆 Kumpulkan XP dengan membaca materi dan bermain!', 'info', '✨')">
+        <div class="hud-info">
+            <span class="hud-title">Player Level</span>
+            <div class="hud-xp-bar">
+                <div class="hud-xp-fill" id="hud-xp-fill"></div>
+            </div>
+            <span class="hud-xp-text" id="hud-xp-text">0 / 100 XP</span>
+        </div>
+        <div class="hud-profile">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <div class="hud-level-badge" id="hud-level">1</div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-badge"><i class="fa-solid fa-graduation-cap"></i> SMK Muhammadiyah 3 Nganjuk - TKJ</div>
+            <h1>Jelajahi Dunia<br><span>Jaringan Komputer</span></h1>
+            <p>Pelajari konsep dasar LAN, MAN, dan WAN secara interaktif. Kumpulkan XP, capai level tertinggi, dan buktikan kemampuanmu sebagai Network Engineer sejati!</p>
+        </div>
+    </header>
+
+    <!-- NAVIGATION PILLS -->
+    <nav class="nav-container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-target="pengenalan">
+                <i class="fa-solid fa-book-open"></i> Pengenalan
+            </button>
+            <button class="tab-btn" data-target="lan">
+                <i class="fa-solid fa-building"></i> LAN
+            </button>
+            <button class="tab-btn" data-target="man">
+                <i class="fa-solid fa-city"></i> MAN
+            </button>
+            <button class="tab-btn" data-target="wan">
+                <i class="fa-solid fa-globe"></i> WAN
+            </button>
+            <button class="tab-btn" data-target="minigame" style="color: var(--accent);">
+                <i class="fa-solid fa-gamepad"></i> Game 1: Drag Drop
+            </button>
+            <button class="tab-btn" data-target="memorygame" style="color: var(--warning);">
+                <i class="fa-solid fa-clone"></i> Game 2: Memory Card
+            </button>
+
+                        <button class="tab-btn" data-target="simulasi" style="color: var(--secondary);">
+                <i class="fa-solid fa-network-wired"></i> Simulasi Visual
+            </button>
+                        <button class="tab-btn" data-target="crimping" style="color: var(--accent);">
+                <i class="fa-solid fa-plug"></i> Game 3: Crimping
+            </button>
+            <button class="tab-btn" data-target="kuis">
+                <i class="fa-solid fa-clipboard-check"></i> Ujian Akhir (40)
+            </button>
+        </div>
+    </nav>
+
+    
+    <!-- COMPLETION PROGRESS -->
+    <div class="completion-container">
+        <div class="completion-text">Progress Belajar: <span id="completion-pct">0%</span></div>
+        <div class="completion-bar-bg">
+            <div class="completion-bar-fill" id="completion-fill"></div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-container">
+
+        <!-- TAB: PENGENALAN -->
+        <section id="pengenalan" class="tab-content active">
+            <div class="glass-panel">
+                <h2 class="section-title"><span><i class="fa-solid fa-rocket"></i></span> Pengantar Jaringan Komputer <button class="tts-btn" onclick="speakSection('pengenalan')"><i class="fa-solid fa-volume-high"></i> Dengarkan</button></h2>
+                <p class="lead-text">Jaringan komputer adalah tulang punggung teknologi informasi modern. Bayangkan sebuah sistem saraf yang menghubungkan berbagai organ tubuh; seperti itulah jaringan komputer menghubungkan miliaran perangkat di seluruh dunia agar dapat saling bertukar informasi secara real-time.</p>
+                
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-indigo-100 pb-2">A. Apa itu Jaringan Komputer?</h3>
+                <p class="text-slate-600 leading-relaxed mb-4">Secara teknis, <strong>Jaringan Komputer</strong> adalah sekumpulan perangkat independen (seperti komputer, printer, smartphone, server) yang saling terhubung melalui media transmisi (kabel atau nirkabel) dengan menggunakan aturan komunikasi tertentu (protokol) sehingga dapat saling berbagi data, perangkat keras, dan perangkat lunak.</p>
+                
+                <div class="bento-grid bento-cols-3">
+                    <div class="bento-card bg-indigo-50">
+                        <div class="bento-icon"><i class="fa-solid fa-share-nodes"></i></div>
+                        <h4 class="font-bold text-indigo-900 mb-2">Resource Sharing</h4>
+                        <p class="text-sm text-slate-600">Berbagi printer, scanner, hardisk, dan koneksi internet antar komputer tanpa perlu memindah-mindahkan data secara fisik.</p>
+                    </div>
+                    <div class="bento-card bg-emerald-50">
+                        <div class="bento-icon text-emerald-600 bg-emerald-100"><i class="fa-solid fa-comments"></i></div>
+                        <h4 class="font-bold text-emerald-900 mb-2">Komunikasi Cepat</h4>
+                        <p class="text-sm text-slate-600">Memungkinkan pengguna untuk bertukar pesan teks, suara, hingga video call secara instan tanpa batasan jarak.</p>
+                    </div>
+                    <div class="bento-card bg-rose-50">
+                        <div class="bento-icon text-rose-600 bg-rose-100"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h4 class="font-bold text-rose-900 mb-2">Keamanan & Backup</h4>
+                        <p class="text-sm text-slate-600">Data dapat disimpan secara terpusat di server, memudahkan proses pencadangan (backup) dan pemberian hak akses keamanan.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-indigo-100 pb-2">B. Jenis Jaringan Berdasarkan Arsitektur (Fungsi)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fa-solid fa-server text-3xl text-indigo-600"></i>
+                            <h4 class="font-bold text-lg">Client - Server</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Dalam arsitektur ini, ada satu atau lebih komputer yang ditugaskan khusus sebagai <strong>Server</strong> (pelayan) yang menyediakan sumber daya, dan komputer lain bertindak sebagai <strong>Client</strong> (pelanggan) yang meminta layanan. Sangat terpusat dan aman. Cocok untuk jaringan skala besar.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-3 mb-4">
+                            <i class="fa-solid fa-people-arrows text-3xl text-sky-500"></i>
+                            <h4 class="font-bold text-lg">Peer to Peer (P2P)</h4>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">Semua komputer memiliki hak dan kedudukan yang sama. Setiap komputer dapat bertindak sebagai <em>Client</em> maupun <em>Server</em> pada saat yang bersamaan. Cocok untuk jaringan skala kecil (di bawah 10 komputer) karena administrasinya didesentralisasi.</p>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-indigo-100 pb-2">C. Klasifikasi Jaringan Berdasarkan Jangkauan Geografis</h3>
+                <p class="text-slate-600 leading-relaxed mb-4">Inilah fokus utama dari modul kita. Berdasarkan seberapa luas jangkauan fisiknya, jaringan diklasifikasikan menjadi beberapa tingkatan utama:</p>
+                <div class="flex flex-col gap-3">
+                    <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-purple-500 hover:bg-slate-100 transition">
+                        <strong>1. PAN (Personal Area Network)</strong> - Jangkauan sangat kecil (1-10 meter). Contoh: Bluetooth antara HP dan TWS.
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-indigo-500 hover:bg-slate-100 transition cursor-pointer" onclick="switchTab('lan')">
+                        <strong>2. LAN (Local Area Network)</strong> - Jangkauan ruangan, gedung, kampus (< 1 KM). <span class="text-indigo-600 text-sm"><i class="fa-solid fa-arrow-right"></i> Klik untuk detail</span>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-sky-500 hover:bg-slate-100 transition cursor-pointer" onclick="switchTab('man')">
+                        <strong>3. MAN (Metropolitan Area Network)</strong> - Jangkauan antar gedung dalam satu kota (10-50 KM). <span class="text-sky-600 text-sm"><i class="fa-solid fa-arrow-right"></i> Klik untuk detail</span>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-rose-500 hover:bg-slate-100 transition cursor-pointer" onclick="switchTab('wan')">
+                        <strong>4. WAN (Wide Area Network)</strong> - Jangkauan antar negara hingga benua. Contoh: Internet. <span class="text-rose-600 text-sm"><i class="fa-solid fa-arrow-right"></i> Klik untuk detail</span>
+                    </div>
+                </div>
+
+                <div style="background: #eff6ff; padding: 20px; border-radius: 16px; border-left: 5px solid var(--primary); display: flex; gap: 15px; align-items: flex-start; margin-top: 30px;">
+                    <i class="fa-solid fa-circle-info text-blue-500 text-xl mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-blue-900 mb-1">Misi Kamu Hari Ini!</h4>
+                        <p class="text-blue-800 text-sm">Pelajari detail teknis LAN, MAN, WAN di tab selanjutnya. Selesaikan Game Memory dan Drag-Drop, lalu raih nilai tinggi di Ujian Akhir untuk menjadi "Network Master".</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB: LAN -->
+        <section id="lan" class="tab-content">
+            <div class="glass-panel">
+                <h2 class="section-title"><span><i class="fa-solid fa-building"></i></span> Local Area Network (LAN) <button class="tts-btn" onclick="speakSection('lan')"><i class="fa-solid fa-volume-high"></i> Dengarkan</button></h2>
+                <p class="lead-text">LAN adalah bentuk jaringan komputer yang paling sering kita temui di kehidupan sehari-hari. Mulai dari jaringan Wi-Fi di rumah, warnet, hingga laboratorium komputer sekolah, semuanya adalah implementasi dari Local Area Network.</p>
+                
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-indigo-100 pb-2">A. Karakteristik Utama LAN</h3>
+                <ul class="list-disc pl-5 text-slate-600 space-y-2 mb-6">
+                    <li><strong>Area Terbatas:</strong> Jangkauannya mencakup area kecil secara fisik. Maksimal biasanya tidak lebih dari 1 Kilometer persegi.</li>
+                    <li><strong>Kepemilikan Privat:</strong> Jaringan ini biasanya dimiliki, dikendalikan, dan dikelola oleh satu organisasi atau individu secara mandiri, tanpa campur tangan provider telekomunikasi besar.</li>
+                    <li><strong>Kecepatan Sangat Tinggi:</strong> Mengingat jaraknya yang dekat, LAN dapat memberikan kecepatan transfer data mulai dari 100 Mbps (Fast Ethernet) hingga 1 Gbps (Gigabit Ethernet) bahkan 10 Gbps.</li>
+                    <li><strong>Error Rate Rendah:</strong> Karena kabel tidak ditarik terlalu panjang melintasi lingkungan luar yang ekstrem, gangguan sinyal sangat minimal.</li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-indigo-100 pb-2">B. Topologi LAN (Bentuk Fisik Jaringan)</h3>
+                <p class="text-slate-600 mb-4">Dalam membangun LAN, komputer dapat disusun dengan beberapa cara (Topologi):</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm">
+                        <i class="fa-solid fa-star text-4xl text-amber-500 mb-2"></i>
+                        <h4 class="font-bold">Topologi Star</h4>
+                        <p class="text-xs text-slate-500 mt-2">Paling populer. Semua komputer terhubung ke satu titik pusat (Switch). Jika satu kabel putus, yang lain tetap jalan.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm">
+                        <i class="fa-solid fa-grip-lines text-4xl text-slate-400 mb-2"></i>
+                        <h4 class="font-bold">Topologi Bus</h4>
+                        <p class="text-xs text-slate-500 mt-2">Model lama. Semua komputer terhubung pada satu kabel utama tunggal (Backbone). Jika kabel utama putus, jaringan lumpuh total.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm">
+                        <i class="fa-solid fa-circle-notch text-4xl text-emerald-500 mb-2"></i>
+                        <h4 class="font-bold">Topologi Ring</h4>
+                        <p class="text-xs text-slate-500 mt-2">Komputer dihubungkan melingkar seperti cincin. Data mengalir satu arah menghindari tabrakan data (collision).</p>
+                    </div>
+                </div>
+
+                <div class="svg-container relative overflow-hidden bg-slate-50 rounded-2xl border border-slate-200 mb-8 p-4">
+                    <div class="absolute top-4 left-4 bg-indigo-600 text-white text-xs px-2 py-1 rounded font-bold">Simulasi Topologi Star LAN</div>
+                    <svg viewBox="0 0 600 250" width="100%" height="auto">
+                        <!-- Animasi Jalur Data -->
+                        <path d="M 150 100 L 300 125" stroke="#cbd5e1" stroke-width="4" fill="none" />
+                        <path d="M 150 100 L 300 125" stroke="#4F46E5" stroke-width="4" fill="none" class="data-packet" />
+                        
+                        <path d="M 450 100 L 300 125" stroke="#cbd5e1" stroke-width="4" fill="none" />
+                        <path d="M 450 100 L 300 125" stroke="#0ea5e9" stroke-width="4" fill="none" class="data-packet" style="animation-direction: reverse;" />
+
+                        <path d="M 300 200 L 300 145" stroke="#cbd5e1" stroke-width="4" fill="none" />
+                        <path d="M 300 200 L 300 145" stroke="#10b981" stroke-width="4" fill="none" class="data-packet" />
+                        
+                        <!-- Switch Center -->
+                        <rect x="260" y="105" width="80" height="40" rx="8" fill="#1e293b" />
+                        <text x="300" y="130" fill="white" font-size="12" font-weight="bold" text-anchor="middle">SWITCH</text>
+                        <circle cx="300" cy="125" r="30" fill="rgba(79, 70, 229, 0.2)" class="pulse-node" style="pointer-events: none;" />
+
+                        <!-- PCs -->
+                        <g transform="translate(100, 70)">
+                            <rect x="0" y="0" width="50" height="40" rx="4" fill="#f8fafc" stroke="#4F46E5" stroke-width="3"/>
+                            <rect x="20" y="40" width="10" height="10" fill="#4F46E5"/>
+                            <rect x="10" y="50" width="30" height="5" rx="2" fill="#4F46E5"/>
+                            <text x="25" y="-10" font-size="12" font-weight="bold" fill="#4F46E5" text-anchor="middle">PC 1 (Client)</text>
+                        </g>
+
+                        <g transform="translate(450, 70)">
+                            <rect x="0" y="0" width="50" height="40" rx="4" fill="#f8fafc" stroke="#0ea5e9" stroke-width="3"/>
+                            <rect x="20" y="40" width="10" height="10" fill="#0ea5e9"/>
+                            <rect x="10" y="50" width="30" height="5" rx="2" fill="#0ea5e9"/>
+                            <text x="25" y="-10" font-size="12" font-weight="bold" fill="#0ea5e9" text-anchor="middle">PC 2 (Client)</text>
+                        </g>
+
+                        <g transform="translate(275, 200)">
+                            <rect x="0" y="0" width="50" height="30" rx="4" fill="#10b981" />
+                            <rect x="5" y="5" width="40" height="10" fill="#047857" />
+                            <text x="25" y="-10" font-size="12" font-weight="bold" fill="#10b981" text-anchor="middle">SERVER</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-indigo-100 pb-2">C. Komponen Perangkat Keras LAN</h3>
+                <div class="bento-grid bento-cols-2">
+                    <div class="bento-card">
+                        <h4 class="font-bold text-lg mb-2"><i class="fa-solid fa-plug text-indigo-500"></i> Media Transmisi & Konektor</h4>
+                        <ul class="text-gray-600 text-sm leading-relaxed pl-5" style="list-style-type: disc;">
+                            <li><strong>Kabel UTP (Unshielded Twisted Pair):</strong> Kabel tembaga standar LAN. Ujungnya dipasangi konektor <strong>RJ-45</strong>.</li>
+                            <li><strong>Kabel STP (Shielded Twisted Pair):</strong> Mirip UTP tapi punya pelindung aluminium foil, anti gangguan magnetik.</li>
+                            <li><strong>WLAN (Wireless LAN):</strong> Menggunakan sinyal radio (Wi-Fi), standar IEEE 802.11.</li>
+                        </ul>
+                    </div>
+                    <div class="bento-card">
+                        <h4 class="font-bold text-lg mb-2"><i class="fa-solid fa-microchip text-indigo-500"></i> Perangkat Aktif (Network Devices)</h4>
+                        <ul class="text-gray-600 text-sm leading-relaxed pl-5" style="list-style-type: disc;">
+                            <li><strong>NIC (Network Interface Card):</strong> Kartu LAN yang ada di komputer, tempat mencolok kabel RJ-45. Memiliki MAC Address.</li>
+                            <li><strong>Switch:</strong> Pusat penghubung pintar yang mendistribusikan lalu lintas data berdasarkan MAC Address.</li>
+                            <li><strong>Access Point:</strong> Berfungsi seperti switch, namun khusus untuk memancarkan sinyal nirkabel (Wi-Fi).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-5 bg-yellow-50 rounded-xl border border-yellow-200">
+                    <h4 class="font-bold text-yellow-800"><i class="fa-solid fa-triangle-exclamation"></i> Tantangan dalam LAN</h4>
+                    <p class="text-sm text-yellow-700 mt-1">Masalah yang sering terjadi di LAN adalah kabel UTP yang putus atau digigit tikus, konektor RJ-45 yang kendor (crimping tidak sempurna), atau tabrakan IP Address (IP Conflict) jika konfigurasi statis tidak teliti.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB: MAN -->
+        <section id="man" class="tab-content">
+            <div class="glass-panel border-t-4 border-sky-400">
+                <h2 class="section-title"><span><i class="fa-solid fa-city"></i></span> Metropolitan Area Network (MAN) <button class="tts-btn" onclick="speakSection('man')"><i class="fa-solid fa-volume-high"></i> Dengarkan</button></h2>
+                <p class="lead-text">MAN merupakan evolusi dari LAN yang menjangkau area lebih luas. Jika LAN hanya sebatas gedung sekolah, MAN bisa mencakup gabungan jaringan beberapa sekolah di satu wilayah kabupaten/kota atau menghubungkan berbagai instansi pemerintah dalam satu kota administratif.</p>
+                
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-sky-100 pb-2">A. Konsep Dasar MAN</h3>
+                <p class="text-slate-600 leading-relaxed mb-4">Secara arsitektur, MAN seringkali merupakan gabungan dari beberapa LAN yang saling dihubungkan menggunakan tulang punggung (backbone) berkecepatan tinggi. Tujuannya agar berbagai institusi yang memiliki banyak cabang di satu kota bisa berbagi sistem dan database dengan aman, layaknya berada dalam satu LAN fisik yang sama.</p>
+
+                <div class="bento-card mb-6" style="background: linear-gradient(to right, #f8fafc, #eff6ff);">
+                    <h3 class="text-blue-900"><i class="fa-solid fa-map-location-dot"></i> Karakteristik Utama MAN</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-sky-100 border-l-4">
+                            <strong class="text-sm text-sky-600 block mb-1">Jangkauan Geografis</strong>
+                            <span class="font-bold text-gray-800">5 KM hingga 50 KM</span>
+                            <p class="text-xs text-gray-500 mt-1">Melingkupi area sebuah kota besar atau metropolitan.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-sky-100 border-l-4">
+                            <strong class="text-sm text-sky-600 block mb-1">Kepemilikan</strong>
+                            <span class="font-bold text-gray-800">ISP / Konsorsium</span>
+                            <p class="text-xs text-gray-500 mt-1">Fasilitas backbone biasanya disewa dari perusahaan telekomunikasi.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-sky-100 border-l-4">
+                            <strong class="text-sm text-sky-600 block mb-1">Media Backbone</strong>
+                            <span class="font-bold text-gray-800">Fiber Optic & Microwave</span>
+                            <p class="text-xs text-gray-500 mt-1">Menggunakan kabel serat optik atau transmisi radio gelombang mikro.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-sky-100 border-l-4">
+                            <strong class="text-sm text-sky-600 block mb-1">Teknologi Utama</strong>
+                            <span class="font-bold text-gray-800">Metro Ethernet</span>
+                            <p class="text-xs text-gray-500 mt-1">Memberikan layanan kecepatan tinggi (1Gbps - 10Gbps) di area metropolitan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-sky-100 pb-2">B. Keuntungan Menggunakan MAN</h3>
+                <ul class="list-disc pl-5 text-slate-600 space-y-2 mb-8">
+                    <li>Meningkatkan efisiensi komunikasi antar cabang (Bank, Sekolah, Kantor Pemerintahan).</li>
+                    <li>Sistem database terpusat bisa diakses lebih cepat dibandingkan via Internet reguler karena routing hanya di tingkat kota.</li>
+                    <li>Keamanan data lebih terjamin karena lalu lintas data tidak perlu keluar ke jaringan internet publik yang rawan intersepsi.</li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-sky-100 pb-2">C. Studi Kasus Penerapan MAN</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="flex gap-4 items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="bg-sky-100 text-sky-600 p-3 rounded-xl text-2xl"><i class="fa-solid fa-building-columns"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Jaringan Perbankan Kota</h4>
+                            <p class="text-sm text-slate-600 mt-1">Sebuah bank besar (misal: Bank Jatim) memiliki 10 kantor cabang di Kabupaten Nganjuk. Agar data transaksi nasabah sinkron seketika ke kantor pusat cabang secara privat tanpa melalui internet publik, mereka menggunakan jaringan MAN Fiber Optic.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="bg-sky-100 text-sky-600 p-3 rounded-xl text-2xl"><i class="fa-solid fa-traffic-light"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Smart City & CCTV Kota</h4>
+                            <p class="text-sm text-slate-600 mt-1">Pemerintah kota mengintegrasikan seluruh CCTV di perempatan jalan raya dan sistem lampu lalu lintas ke satu ruang komando sentral (Command Center) menggunakan MAN untuk monitoring kemacetan real-time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB: WAN -->
+        <section id="wan" class="tab-content">
+            <div class="glass-panel border-t-4 border-rose-400">
+                <h2 class="section-title"><span><i class="fa-solid fa-earth-americas"></i></span> Wide Area Network (WAN) <button class="tts-btn" onclick="speakSection('wan')"><i class="fa-solid fa-volume-high"></i> Dengarkan</button></h2>
+                <p class="lead-text">WAN adalah jaringan komputer berskala raksasa. Jaringan ini tidak dibatasi oleh batas wilayah geografis kota, melainkan menghubungkan sistem antar provinsi, pulau, negara, hingga lintas benua.</p>
+                
+                <div class="svg-container bg-slate-900 rounded-2xl p-6 relative overflow-hidden shadow-2xl mt-6 mb-8 border border-slate-700">
+                    <div class="absolute top-4 left-4 bg-rose-600 text-white text-xs px-3 py-1 rounded-full font-bold shadow-lg">Simulasi Aliran WAN Antar Benua</div>
+                    <!-- Global WAN Visualization -->
+                    <svg viewBox="0 0 800 300" width="100%" height="auto">
+                        <!-- Koneksi Benua (Fiber Optik Bawah Laut) -->
+                        <path d="M 150 150 Q 300 50 450 120 T 700 150" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none" />
+                        <path d="M 150 150 Q 300 50 450 120 T 700 150" stroke="#0ea5e9" stroke-width="3" fill="none" class="data-packet" style="stroke-dasharray: 10 20;" />
+                        
+                        <path d="M 250 250 Q 400 150 700 150" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none" />
+                        <path d="M 250 250 Q 400 150 700 150" stroke="#f43f5e" stroke-width="3" fill="none" class="data-packet" style="animation-duration: 3s;" />
+
+                        <!-- Node -->
+                        <circle cx="150" cy="150" r="15" fill="#0ea5e9" class="pulse-node" />
+                        <text x="150" y="185" fill="white" font-size="12" font-weight="bold" text-anchor="middle">ASIA (SGP)</text>
+                        
+                        <circle cx="450" cy="120" r="15" fill="#8b5cf6" class="pulse-node" style="animation-delay: 0.5s;" />
+                        <text x="450" y="155" fill="white" font-size="12" font-weight="bold" text-anchor="middle">EROPA (LND)</text>
+                        
+                        <circle cx="700" cy="150" r="15" fill="#f43f5e" class="pulse-node" style="animation-delay: 1s;" />
+                        <text x="700" y="185" fill="white" font-size="12" font-weight="bold" text-anchor="middle">AMERIKA (NY)</text>
+                        
+                        <circle cx="250" cy="250" r="15" fill="#10b981" class="pulse-node" style="animation-delay: 1.5s;" />
+                        <text x="250" y="285" fill="white" font-size="12" font-weight="bold" text-anchor="middle">AUSTRALIA (SYD)</text>
+
+                        <!-- Satelit Dummy -->
+                        <g transform="translate(400, 30)">
+                            <path d="M -15 -10 L 15 -10 L 10 10 L -10 10 Z" fill="#94a3b8" />
+                            <circle cx="0" cy="0" r="5" fill="#fbbf24" class="pulse-node"/>
+                            <text x="0" y="-15" fill="#cbd5e1" font-size="10" text-anchor="middle">SATELIT</text>
+                        </g>
+                    </svg>
+                </div>
+                
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-rose-100 pb-2">A. Infrastruktur Telekomunikasi WAN</h3>
+                <p class="text-slate-600 mb-4 leading-relaxed">Membangun WAN secara fisik sangatlah mahal dan kompleks. Sebuah instansi sekolah tidak bisa menarik kabel jaringannya sendiri dari Indonesia ke Amerika. Oleh karena itu, WAN memanfaatkan infrastruktur telekomunikasi publik dan privat berskala global:</p>
+                <ul class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <li class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <i class="fa-solid fa-water text-sky-500 text-3xl mb-3"></i>
+                        <h4 class="font-bold text-slate-800">Submarine Cable</h4>
+                        <p class="text-xs text-slate-500 mt-2">Tulang punggung internet dunia. Kabel serat optik raksasa yang ditanam dan membentang di dasar samudra antar benua.</p>
+                    </li>
+                    <li class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <i class="fa-solid fa-satellite text-slate-500 text-3xl mb-3"></i>
+                        <h4 class="font-bold text-slate-800">Satelit VSAT</h4>
+                        <p class="text-xs text-slate-500 mt-2">Sinyal jaringan dipancarkan melalui satelit di luar angkasa. Sangat vital untuk daerah pelosok/pegunungan (blank spot). Kekurangannya latensi (ping) tinggi.</p>
+                    </li>
+                    <li class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-center">
+                        <i class="fa-solid fa-tower-cell text-rose-500 text-3xl mb-3"></i>
+                        <h4 class="font-bold text-slate-800">Leased Line</h4>
+                        <p class="text-xs text-slate-500 mt-2">Saluran khusus yang disewakan oleh ISP (seperti Telkom) secara terdedikasi untuk menghubungkan router antar negara secara privat.</p>
+                    </li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-8 mb-4 border-b-2 border-rose-100 pb-2">B. Perangkat Utama Jaringan WAN</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-rose-50 p-5 rounded-xl border border-rose-100">
+                        <h4 class="font-bold text-rose-900 flex items-center gap-2"><i class="fa-solid fa-router"></i> Router Enterprise</h4>
+                        <p class="text-sm text-slate-600 mt-2">Jantung dari WAN. Router bertugas menganalisis lalu lintas data dan menentukan rute tercepat dan teraman (Routing) agar paket data sampai ke benua tujuan menggunakan protokol kompleks (seperti BGP atau OSPF).</p>
+                    </div>
+                    <div class="bg-rose-50 p-5 rounded-xl border border-rose-100">
+                        <h4 class="font-bold text-rose-900 flex items-center gap-2"><i class="fa-solid fa-ethernet"></i> CSU/DSU & Modem</h4>
+                        <p class="text-sm text-slate-600 mt-2">Berfungsi menerjemahkan / memodulasi sinyal digital dari jaringan komputer lokal (LAN) agar bisa ditransmisikan melewati infrastruktur jaringan telekomunikasi luas provider.</p>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-slate-800 text-white rounded-2xl shadow-xl mt-8">
+                    <h4 class="font-bold text-rose-400 text-xl mb-3"><i class="fa-solid fa-globe"></i> INTERNET: The Biggest WAN</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">Contoh nyata dan terbesar dari WAN adalah <strong>Internet</strong> (Interconnected Network). Internet bukanlah milik satu negara atau satu perusahaan, melainkan sebuah jaringan raksasa yang terbentuk dari gabungan jutaan LAN, MAN, dan WAN di seluruh dunia. Mereka semua sepakat berkomunikasi menggunakan satu bahasa standar internasional, yaitu protokol <strong>TCP/IP</strong> (Transmission Control Protocol / Internet Protocol).</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB: MINIGAME (GAMIFICATION DRAG DROP) -->
+        <section id="minigame" class="tab-content">
+            <div class="glass-panel" style="border: 2px solid var(--accent);">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="section-title" style="margin: 0;"><span><i class="fa-solid fa-gamepad"></i></span> Mini Game: Network Builder</h2>
+                    <span class="bg-rose-100 text-rose-600 font-bold px-4 py-2 rounded-full text-sm">🎁 Reward: +300 XP</span>
+                </div>
+                <p class="lead-text mb-2">Tarik (Drag) kartu karakteristik di bawah ini dan jatuhkan (Drop) ke dalam kotak jenis jaringan yang tepat!</p>
+                
+                <div class="game-board">
+                    <!-- Item yang bisa didrag -->
+                    <h4 class="font-bold text-gray-500 mb-3 text-sm uppercase tracking-wider">Kartu Karakteristik</h4>
+                    <div class="drag-zone" id="drag-source">
+                        <div class="draggable-item" draggable="true" data-target="lan"><i class="fa-solid fa-tag"></i> 100 Meter Maksimal</div>
+                        <div class="draggable-item" draggable="true" data-target="wan"><i class="fa-solid fa-tag"></i> Kabel Bawah Laut</div>
+                        <div class="draggable-item" draggable="true" data-target="man"><i class="fa-solid fa-tag"></i> 5 - 80 Kilometer</div>
+                        <div class="draggable-item" draggable="true" data-target="lan"><i class="fa-solid fa-tag"></i> Kecepatan Tertinggi</div>
+                        <div class="draggable-item" draggable="true" data-target="wan"><i class="fa-solid fa-tag"></i> Internet Global</div>
+                        <div class="draggable-item" draggable="true" data-target="man"><i class="fa-solid fa-tag"></i> Kantor Cabang di Kota</div>
+                    </div>
+
+                    <!-- Area Drop -->
+                    <h4 class="font-bold text-gray-500 mb-3 text-sm uppercase tracking-wider">Zona Drop</h4>
+                    <div class="drop-zones-grid">
+                        <div class="drop-zone" data-zone="lan">
+                            <h4>LAN</h4>
+                            <div class="dropped-items"></div>
+                        </div>
+                        <div class="drop-zone" data-zone="man">
+                            <h4>MAN</h4>
+                            <div class="dropped-items"></div>
+                        </div>
+                        <div class="drop-zone" data-zone="wan">
+                            <h4>WAN</h4>
+                            <div class="dropped-items"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: MEMORY GAME -->
+        <section id="memorygame" class="tab-content">
+            <div class="glass-panel" style="border: 2px solid var(--warning);">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="section-title" style="margin: 0;"><span><i class="fa-solid fa-clone"></i></span> Mini Game: Memory Match</h2>
+                    <span class="bg-amber-100 text-amber-600 font-bold px-4 py-2 rounded-full text-sm">🎁 Reward: +400 XP</span>
+                </div>
+                <p class="lead-text mb-2">Temukan pasangan kartu yang tepat! (Contoh: LAN berpasangan dengan "Area Gedung")</p>
+                <div class="memory-game" id="memory-game-board">
+                    <!-- Cards will be generated by JS -->
+                </div>
+            </div>
+        </section>
+
+
+
+
+        <!-- TAB: SIMULASI -->
+        <section id="simulasi" class="tab-content">
+            <div class="glass-panel" style="border: 2px solid var(--secondary);">
+                <div class="flex justify-between items-center mb-4 flex-wrap gap-4">
+                    <h2 class="section-title" style="margin: 0;"><span><i class="fa-solid fa-network-wired"></i></span> Simulasi Arsitektur Jaringan</h2>
+                    <span class="bg-blue-100 text-blue-600 font-bold px-4 py-2 rounded-full text-sm">Interactive Sandbox</span>
+                </div>
+                <p class="lead-text mb-2">Visualisasi interaktif aliran data pada LAN, MAN, dan WAN. Pilih mode jaringan dan klik "Kirim Data" untuk mengamati bagaimana rute komunikasi bekerja.</p>
+                
+                <div class="sim-container">
+                    <!-- Controls -->
+                    <div class="sim-controls">
+                        <h4 class="font-bold text-slate-700 uppercase tracking-wide text-sm border-b pb-2">Pilih Mode Jaringan</h4>
+                        <div class="sim-btn-group">
+                            <button class="sim-mode-btn active" onclick="setSimMode('lan')" id="btn-sim-lan">
+                                <i class="fa-solid fa-building"></i> Local Area Network
+                            </button>
+                            <button class="sim-mode-btn" onclick="setSimMode('man')" id="btn-sim-man">
+                                <i class="fa-solid fa-city"></i> Metropolitan Area
+                            </button>
+                            <button class="sim-mode-btn" onclick="setSimMode('wan')" id="btn-sim-wan">
+                                <i class="fa-solid fa-earth-asia"></i> Wide Area Network
+                            </button>
+                        </div>
+
+                        <button class="sim-action-btn mt-2" onclick="runSimulation()" id="sim-run-btn">
+                            <i class="fa-solid fa-paper-plane"></i> Kirim Data Packet
+                        </button>
+
+                        <h4 class="font-bold text-slate-700 uppercase tracking-wide text-sm border-b pb-2 mt-2">Network Logger</h4>
+                        <div class="sim-log" id="sim-logger">
+                            <div class="sim-log-item"><span class="time">[SYS]</span> <span class="info">Sistem Simulasi Siap...</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas -->
+                    <div class="sim-canvas">
+                        
+                        <!-- LAN SVG -->
+                        <div class="sim-view active" id="view-lan">
+                            <svg viewBox="0 0 600 400" width="100%" height="100%">
+                                <!-- Paths -->
+                                <path id="lan-p1" class="sim-path" d="M 150 100 L 300 200" />
+                                <path id="lan-p2" class="sim-path" d="M 450 100 L 300 200" />
+                                <path id="lan-p3" class="sim-path" d="M 300 320 L 300 200" />
+                                
+                                <!-- Devices -->
+                                <g transform="translate(150, 80)">
+                                    <rect x="-25" y="-20" width="50" height="40" rx="4" fill="#334155" />
+                                    <rect x="-20" y="-15" width="40" height="25" fill="#f8fafc" />
+                                    <text x="0" y="-30" fill="white" font-size="14" font-weight="bold" text-anchor="middle">PC A (Sender)</text>
+                                </g>
+                                <g transform="translate(450, 80)">
+                                    <rect x="-25" y="-20" width="50" height="40" rx="4" fill="#334155" />
+                                    <rect x="-20" y="-15" width="40" height="25" fill="#f8fafc" />
+                                    <text x="0" y="-30" fill="white" font-size="14" font-weight="bold" text-anchor="middle">PC B</text>
+                                </g>
+                                <g transform="translate(300, 340)">
+                                    <rect x="-25" y="-20" width="50" height="40" rx="4" fill="#334155" />
+                                    <rect x="-20" y="-15" width="40" height="25" fill="#f8fafc" />
+                                    <text x="0" y="35" fill="white" font-size="14" font-weight="bold" text-anchor="middle">PC C (Receiver)</text>
+                                </g>
+                                
+                                <!-- Switch -->
+                                <g transform="translate(300, 200)">
+                                    <rect x="-40" y="-20" width="80" height="40" rx="6" fill="#4F46E5" />
+                                    <circle cx="-20" cy="0" r="4" fill="#22c55e" />
+                                    <circle cx="0" cy="0" r="4" fill="#22c55e" />
+                                    <circle cx="20" cy="0" r="4" fill="#22c55e" />
+                                    <text x="0" y="-25" fill="white" font-size="12" font-weight="bold" text-anchor="middle">SWITCH</text>
+                                </g>
+
+                                <!-- Packet -->
+                                <circle id="lan-packet" class="sim-packet" r="8" cx="0" cy="0" />
+                            </svg>
+                        </div>
+
+                        <!-- MAN SVG -->
+                        <div class="sim-view" id="view-man">
+                            <svg viewBox="0 0 600 400" width="100%" height="100%">
+                                <!-- ISP Cloud -->
+                                <ellipse cx="300" cy="100" rx="120" ry="50" fill="rgba(255,255,255,0.1)" stroke="#64748b" stroke-dasharray="5 5" stroke-width="2"/>
+                                <text x="300" y="105" fill="#94a3b8" font-size="18" font-weight="bold" text-anchor="middle">ISP / Metro Ethernet Backbone</text>
+                                
+                                <!-- Paths -->
+                                <path id="man-p1" class="sim-path" d="M 150 250 L 300 120" />
+                                <path id="man-p2" class="sim-path" d="M 300 120 L 450 250" />
+                                
+                                <!-- Router A -->
+                                <g transform="translate(150, 250)">
+                                    <circle cx="0" cy="0" r="30" fill="#0ea5e9" />
+                                    <path d="M -15 0 L 15 0 M 0 -15 L 0 15 M -10 -10 L 10 10 M 10 -10 L -10 10" stroke="white" stroke-width="2" />
+                                    <text x="0" y="-35" fill="white" font-size="12" font-weight="bold" text-anchor="middle">Router Cabang A</text>
+                                </g>
+
+                                <!-- Building A -->
+                                <g transform="translate(150, 320)">
+                                    <path d="M -30 0 L 0 -20 L 30 0 L 30 40 L -30 40 Z" fill="#475569" />
+                                    <rect x="-10" y="10" width="20" height="30" fill="#cbd5e1" />
+                                    <text x="0" y="55" fill="#cbd5e1" font-size="12" text-anchor="middle">Kantor Pusat</text>
+                                </g>
+                                <path d="M 150 280 L 150 300" stroke="#cbd5e1" stroke-width="2" />
+
+                                <!-- Router B -->
+                                <g transform="translate(450, 250)">
+                                    <circle cx="0" cy="0" r="30" fill="#0ea5e9" />
+                                    <path d="M -15 0 L 15 0 M 0 -15 L 0 15 M -10 -10 L 10 10 M 10 -10 L -10 10" stroke="white" stroke-width="2" />
+                                    <text x="0" y="-35" fill="white" font-size="12" font-weight="bold" text-anchor="middle">Router Cabang B</text>
+                                </g>
+
+                                <!-- Building B -->
+                                <g transform="translate(450, 320)">
+                                    <path d="M -20 0 L 0 -15 L 20 0 L 20 40 L -20 40 Z" fill="#475569" />
+                                    <rect x="-8" y="10" width="16" height="30" fill="#cbd5e1" />
+                                    <text x="0" y="55" fill="#cbd5e1" font-size="12" text-anchor="middle">Kantor Cabang</text>
+                                </g>
+                                <path d="M 450 280 L 450 305" stroke="#cbd5e1" stroke-width="2" />
+
+                                <!-- Packet -->
+                                <circle id="man-packet" class="sim-packet" r="8" cx="0" cy="0" />
+                            </svg>
+                        </div>
+
+                        <!-- WAN SVG -->
+                        <div class="sim-view" id="view-wan">
+                            <svg viewBox="0 0 600 400" width="100%" height="100%">
+                                <!-- World Map Abstract -->
+                                <path d="M 50 250 Q 150 200 300 250 T 550 250" stroke="#334155" stroke-width="2" fill="none" stroke-dasharray="10 10" />
+                                
+                                <!-- Paths -->
+                                <path id="wan-p1" class="sim-path" d="M 100 250 Q 300 50 500 250" />
+                                
+                                <!-- Satellite -->
+                                <g transform="translate(300, 110)">
+                                    <rect x="-20" y="-10" width="40" height="20" fill="#cbd5e1" />
+                                    <rect x="-50" y="-5" width="30" height="10" fill="#0ea5e9" />
+                                    <rect x="20" y="-5" width="30" height="10" fill="#0ea5e9" />
+                                    <circle cx="0" cy="0" r="10" fill="#fbbf24" />
+                                    <text x="0" y="-20" fill="white" font-size="12" font-weight="bold" text-anchor="middle">Satelit Komunikasi</text>
+                                </g>
+
+                                <!-- Earth Station ID -->
+                                <g transform="translate(100, 250)">
+                                    <circle cx="0" cy="0" r="8" fill="#ef4444" />
+                                    <path d="M -15 20 L 15 20 L 0 0 Z" fill="#475569" />
+                                    <text x="0" y="40" fill="white" font-size="14" font-weight="bold" text-anchor="middle">INDONESIA</text>
+                                </g>
+
+                                <!-- Earth Station US -->
+                                <g transform="translate(500, 250)">
+                                    <circle cx="0" cy="0" r="8" fill="#ef4444" />
+                                    <path d="M -15 20 L 15 20 L 0 0 Z" fill="#475569" />
+                                    <text x="0" y="40" fill="white" font-size="14" font-weight="bold" text-anchor="middle">AMERIKA SERIKAT</text>
+                                </g>
+
+                                <!-- Packet -->
+                                <circle id="wan-packet" class="sim-packet" r="8" cx="0" cy="0" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB: GAME CRIMPING -->
+        <section id="crimping" class="tab-content">
+            <div class="glass-panel" style="border: 2px solid var(--accent);">
+                <div class="flex justify-between items-center mb-4 flex-wrap gap-4">
+                    <h2 class="section-title" style="margin: 0;"><span><i class="fa-solid fa-plug"></i></span> Mini Game: Crimping Master</h2>
+                    <span class="bg-rose-100 text-rose-600 font-bold px-4 py-2 rounded-full text-sm">🎁 Reward: +500 XP & Badge Ahli Kabel</span>
+                </div>
+                <p class="lead-text mb-2">Uji ingatanmu! Susun 8 kabel UTP ke dalam konektor RJ-45 berdasarkan standar <strong>T568B (Kabel Straight)</strong>. Klik kabel di bawah untuk memasukkannya ke pin yang kosong.</p>
+                
+                <div class="crimping-board">
+                    <!-- RJ45 Connector Slots -->
+                    <div class="rj45-connector" id="rj45-slots">
+                        <div class="rj45-pin-slot" onclick="removeWire(0)" title="Pin 1"></div>
+                        <div class="rj45-pin-slot" onclick="removeWire(1)" title="Pin 2"></div>
+                        <div class="rj45-pin-slot" onclick="removeWire(2)" title="Pin 3"></div>
+                        <div class="rj45-pin-slot" onclick="removeWire(3)" title="Pin 4"></div>
+                        <div class="rj45-pin-slot" onclick="removeWire(4)" title="Pin 5"></div>
+                        <div class="rj45-pin-slot" onclick="removeWire(5)" title="Pin 6"></div>
+                        <div class="rj45-pin-slot" onclick="removeWire(6)" title="Pin 7"></div>
+                        <div class="rj45-pin-slot" onclick="removeWire(7)" title="Pin 8"></div>
+                    </div>
+
+                    <!-- Available Wires -->
+                    <div class="wire-source-container">
+                        <div class="wire-pick color-h" id="wire-h" onclick="pickWire('h')" title="Hijau"></div>
+                        <div class="wire-pick color-po" id="wire-po" onclick="pickWire('po')" title="Putih Orange"></div>
+                        <div class="wire-pick color-c" id="wire-c" onclick="pickWire('c')" title="Coklat"></div>
+                        <div class="wire-pick color-b" id="wire-b" onclick="pickWire('b')" title="Biru"></div>
+                        <div class="wire-pick color-pc" id="wire-pc" onclick="pickWire('pc')" title="Putih Coklat"></div>
+                        <div class="wire-pick color-o" id="wire-o" onclick="pickWire('o')" title="Orange"></div>
+                        <div class="wire-pick color-pb" id="wire-pb" onclick="pickWire('pb')" title="Putih Biru"></div>
+                        <div class="wire-pick color-ph" id="wire-ph" onclick="pickWire('ph')" title="Putih Hijau"></div>
+                    </div>
+
+                    <div class="crimp-actions">
+                        <button class="sim-mode-btn" onclick="resetCrimping()" style="color:white; background:#ef4444; border-color:#ef4444;"><i class="fa-solid fa-rotate-right"></i> Ulangi</button>
+                        <button class="sim-action-btn" onclick="checkCrimping()" id="btn-crimp"><i class="fa-solid fa-screwdriver-wrench"></i> Tekan Tang Crimping!</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: KUIS -->
+        <section id="kuis" class="tab-content">
+            <div class="glass-panel">
+                <div class="flex justify-between items-center mb-6 flex-wrap gap-4">
+                    <h2 class="section-title" style="margin:0;"><span><i class="fa-solid fa-clipboard-check"></i></span> Ujian Akhir (40 Soal)</h2>
+                    <span class="bg-indigo-100 text-indigo-600 font-bold px-4 py-2 rounded-full text-sm">💯 Max Reward: +1500 XP & Badge Master</span>
+                </div>
+                <p class="lead-text mb-6">Uji pemahamanmu dengan 40 soal komprehensif bersumber dari referensi terpercaya. Buktikan kamu siap menjadi Network Engineer!</p>
+                
+                <form id="quiz-form">
+                    <div id="quiz-container">
+                        <!-- 40 Questions will be generated by JS -->
+                    </div>
+
+                    <div class="text-center mt-8">
+                        <button type="button" class="btn-primary" onclick="submitQuiz()">
+                            <i class="fa-solid fa-paper-plane"></i> Kumpulkan 40 Jawaban
+                        </button>
+                    </div>
+                </form>
+
+                <div id="quiz-result" class="mt-8 p-6 rounded-2xl hidden text-center" style="border: 2px solid;">
+                    <h3 class="text-2xl font-bold mb-2" id="qr-title">Hasil Ujian</h3>
+                    <p class="text-lg" id="qr-desc">Kamu mendapatkan skor 0</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    
+    <!-- GLOSSARY BUTTON & PANEL -->
+    <button class="glossary-btn" onclick="toggleGlossary()" title="Kamus Jaringan">
+        <i class="fa-solid fa-book"></i>
+    </button>
+    <div class="glossary-panel" id="glossary-panel">
+        <div class="glossary-header">
+            <h3 style="margin:0; font-size:1.2em;"><i class="fa-solid fa-book-open"></i> Kamus TKJ</h3>
+            <button class="glossary-close" onclick="toggleGlossary()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="glossary-search">
+            <input type="text" id="glossary-search-input" placeholder="Cari istilah..." oninput="filterGlossary()">
+        </div>
+        <div class="glossary-list" id="glossary-list">
+            <!-- Items injected by JS -->
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="background: #1e293b; color: white; padding: 40px 20px; text-align: center; border-radius: 40px 40px 0 0;">
+        <div style="font-size: 1.5em; margin-bottom: 10px;">🏫 SMK Muhammadiyah 3 Nganjuk</div>
+        <p style="color: #94a3b8; font-size: 0.9em;">E-Modul Interaktif TKJ</p>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // ==========================================
+        // GAMIFICATION SYSTEM LOGIC
+        // ==========================================
+        const Game = {
+            xp: 0,
+            level: 1,
+            nextLevelXp: 200,
+            achievements: new Set(),
+            
+            addXp(amount, reason) {
+                this.xp += amount;
+                showToast(`+${amount} XP: ${reason}`, 'success', '✨');
+                this.checkLevelUp();
+                this.updateUI();
+            },
+
+            checkLevelUp() {
+                if (this.xp >= this.nextLevelXp) {
+                    this.xp -= this.nextLevelXp;
+                    this.level++;
+                    this.nextLevelXp = Math.floor(this.nextLevelXp * 1.5);
+                    
+                    showToast(`LEVEL UP! Kamu sekarang Level ${this.level}`, 'achievement', '🚀');
+                    confetti({
+                        particleCount: 150,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#4F46E5', '#0ea5e9', '#f43f5e']
+                    });
+                }
+            },
+
+            unlockAchievement(id, title) {
+                if (!this.achievements.has(id)) {
+                    this.achievements.add(id);
+                    this.addXp(50, `Badge Terbuka: ${title}`);
+                    showToast(`Badge Baru: ${title}`, 'achievement', '🏅');
+                }
+            },
+
+            updateUI() {
+                document.getElementById('hud-level').innerText = this.level;
+                document.getElementById('hud-xp-text').innerText = `${this.xp} / ${this.nextLevelXp} XP`;
+                const pct = Math.min((this.xp / this.nextLevelXp) * 100, 100);
+                document.getElementById('hud-xp-fill').style.width = `${pct}%`;
+                
+
+            }
+        };
+
+        // ==========================================
+        // TOAST NOTIFICATION SYSTEM
+        // ==========================================
+        function showToast(message, type = 'info', iconStr = '') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            let icon = 'ℹ️';
+            if(type === 'success') icon = '✅';
+            if(type === 'error') icon = '❌';
+            if(type === 'achievement') icon = '🏆';
+            if(iconStr) icon = iconStr;
+
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-content"><p>${message}</p></div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 50);
+            
+            // Auto remove
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        // ==========================================
+        // NAVIGATION SYSTEM
+        // ==========================================
+        function switchTab(targetId) {
+            // Update Buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if(btn.dataset.target === targetId) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Update Content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                if(content.id === targetId) {
+                    content.classList.add('active');
+                    // Gamification logic: reading new tab
+                    Game.unlockAchievement(`read_${targetId}`, `Membaca Materi ${targetId.toUpperCase()}`);
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+            
+            window.scrollTo({ top: document.querySelector('.nav-container').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.target));
+        });
+
+        // Initialize XP for entering page
+        setTimeout(() => Game.addXp(20, 'Login Harian'), 1000);
+
+        // ==========================================
+        // MINI GAME: DRAG AND DROP
+        // ==========================================
+        const draggables = document.querySelectorAll('.draggable-item');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        let draggedItem = null;
+        let correctDrops = 0;
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                draggedItem = draggable;
+                setTimeout(() => draggable.style.opacity = '0.5', 0);
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.style.opacity = '1';
+                draggedItem = null;
+                dropZones.forEach(z => z.classList.remove('drag-over'));
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                
+                if (draggedItem) {
+                    const targetZone = draggedItem.dataset.target;
+                    const thisZone = zone.dataset.zone;
+                    
+                    if (targetZone === thisZone) {
+                        // Correct!
+                        zone.querySelector('.dropped-items').appendChild(draggedItem);
+                        draggedItem.classList.add('correct');
+                        draggedItem.innerHTML = `<i class="fa-solid fa-check"></i> ` + draggedItem.innerText;
+                        draggedItem.setAttribute('draggable', 'false');
+                        Game.addXp(50, 'Jawaban Kartu Benar!');
+                        
+                        correctDrops++;
+                        if (correctDrops === 6) {
+                            setTimeout(() => {
+                                showToast('GAME SELESAI! Bonus 150 XP!', 'achievement', '🎉');
+                                Game.addXp(150, 'Menyelesaikan Simulasi Jaringan');
+                                Game.unlockAchievement('game_master', 'Network Builder Master');
+                                confetti();
+                            }, 500);
+                        }
+                    } else {
+                        // Wrong!
+                        showToast('Ups! Kurang tepat, coba zona lain.', 'error');
+                        draggedItem.style.transform = 'translateX(10px)';
+                        setTimeout(() => draggedItem.style.transform = 'translateX(-10px)', 100);
+                        setTimeout(() => draggedItem.style.transform = 'translateX(0)', 200);
+                    }
+                }
+            });
+        });
+
+        // ==========================================
+        // MEMORY GAME LOGIC
+        // ==========================================
+        const memoryCardsData = [
+            { id: 1, text: 'LAN', matchId: 1 }, { id: 2, text: 'Area Gedung', matchId: 1 },
+            { id: 3, text: 'MAN', matchId: 2 }, { id: 4, text: 'Area Kota', matchId: 2 },
+            { id: 5, text: 'WAN', matchId: 3 }, { id: 6, text: 'Area Negara', matchId: 3 },
+            { id: 7, text: 'Router', matchId: 4 }, { id: 8, text: 'Beda Network', matchId: 4 },
+            { id: 9, text: 'Switch', matchId: 5 }, { id: 10, text: 'Satu Network', matchId: 5 },
+            { id: 11, text: 'UTP', matchId: 6 }, { id: 12, text: 'Kabel Tembaga', matchId: 6 }
+        ];
+
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let matchedPairs = 0;
+
+        function initMemoryGame() {
+            const board = document.getElementById('memory-game-board');
+            if(!board) return;
+            board.innerHTML = '';
+            // Shuffle
+            memoryCardsData.sort(() => Math.random() - 0.5);
+
+            memoryCardsData.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.classList.add('memory-card');
+                cardEl.dataset.match = card.matchId;
+                
+                cardEl.innerHTML = `
+                    <div class="memory-card-front"><i class="fa-solid fa-question"></i></div>
+                    <div class="memory-card-back">${card.text}</div>
+                `;
+                
+                cardEl.addEventListener('click', flipCard);
+                board.appendChild(cardEl);
+            });
+        }
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === firstCard) return;
+
+            this.classList.add('flip');
+
+            if (!hasFlippedCard) {
+                hasFlippedCard = true;
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            let isMatch = firstCard.dataset.match === secondCard.dataset.match;
+
+            if (isMatch) {
+                disableCards();
+                matchedPairs++;
+                Game.addXp(20, 'Pasangan Kartu Ditemukan!');
+                
+                if(matchedPairs === 6) {
+                    setTimeout(() => {
+                        showToast('MEMORY GAME SELESAI! Bonus 200 XP!', 'achievement', '🧠');
+                        Game.addXp(200, 'Menyelesaikan Memory Game');
+                        Game.unlockAchievement('memory_master', 'Si Paling Ingat');
+                        confetti();
+                    }, 500);
+                }
+            } else {
+                unflipCards();
+            }
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            
+            // Add slight styling for matched cards
+            firstCard.style.opacity = '0.8';
+            secondCard.style.opacity = '0.8';
+            
+            resetBoard();
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.classList.remove('flip');
+                secondCard.classList.remove('flip');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() {
+            [hasFlippedCard, lockBoard] = [false, false];
+            [firstCard, secondCard] = [null, null];
+        }
+
+        initMemoryGame();
+
+        // ==========================================
+        // QUIZ LOGIC (40 QUESTIONS)
+        // ==========================================
+        const quizData = [
+{ q: "1. Jaringan komputer yang ruang lingkupnya mencakup satu ruangan, gedung, atau kampus disebut...", options: { a: "MAN", b: "LAN", c: "WAN", d: "PAN" }, explanation: "LAN (Local Area Network) dibatasi oleh area geografis yang kecil, seperti dalam satu gedung atau ruangan.", answer: "b" },
+            { q: "2. Jaringan yang digunakan untuk menghubungkan beberapa LAN di dalam sebuah kota disebut...", options: { a: "MAN", b: "LAN", c: "WAN", d: "WLAN" }, explanation: "MAN (Metropolitan Area Network) adalah jaringan yang mencakup area perkotaan dan menghubungkan beberapa LAN.", answer: "a" },
+            { q: "3. Jaringan komputer yang mencakup area geografis yang sangat luas, seperti antar negara atau benua disebut...", options: { a: "MAN", b: "LAN", c: "WAN", d: "Internet" }, explanation: "WAN (Wide Area Network) memiliki jangkauan geografis sangat luas hingga antar negara atau benua.", answer: "c" },
+            { q: "4. Perangkat yang digunakan untuk menghubungkan beberapa komputer dalam sebuah LAN adalah...", options: { a: "Modem", b: "Switch", c: "Router", d: "Repeater" }, explanation: "Switch adalah perangkat utama pengatur lalu lintas data pada jaringan LAN (Topologi Star).", answer: "b" },
+            { q: "5. Kabel yang paling sering digunakan untuk membangun jaringan LAN saat ini adalah...", options: { a: "Coaxial", b: "Fiber Optic", c: "Kabel UTP", d: "Kabel Listrik" }, explanation: "Kabel UTP (Unshielded Twisted Pair) adalah kabel yang paling standar dan sering digunakan untuk jaringan LAN.", answer: "c" },
+            { q: "6. Konektor yang dipasangkan pada ujung kabel UTP adalah...", options: { a: "RJ-11", b: "BNC", c: "RJ-45", d: "ST" }, explanation: "Konektor RJ-45 adalah ujung standar untuk kabel UTP di jaringan komputer.", answer: "c" },
+            { q: "7. Perintah pada Command Prompt yang digunakan untuk mengecek konektivitas jaringan adalah...", options: { a: "ipconfig", b: "ping", c: "tracert", d: "netstat" }, explanation: "Perintah \'ping\' digunakan untuk menguji konektivitas (apakah terhubung atau tidak) antara dua perangkat.", answer: "b" },
+            { q: "8. Kecepatan maksimal transfer data pada teknologi Fast Ethernet adalah...", options: { a: "10 Mbps", b: "100 Mbps", c: "1 Gbps", d: "10 Gbps" }, explanation: "Fast Ethernet (IEEE 802.3u) memiliki kecepatan maksimal transfer data hingga 100 Mbps.", answer: "b" },
+            { q: "9. Panjang bit dari IPv4 (Internet Protocol version 4) adalah...", options: { a: "16 bit", b: "32 bit", c: "64 bit", d: "128 bit" }, explanation: "IPv4 terdiri dari 32 bit yang dibagi menjadi 4 oktet (masing-masing 8 bit).", answer: "b" },
+            { q: "10. Kelas IP Address yang paling umum digunakan untuk jaringan LAN skala kecil (seperti di rumah/sekolah) adalah...", options: { a: "Kelas A", b: "Kelas B", c: "Kelas C", d: "Kelas D" }, explanation: "IP Kelas C (range 192.x.x.x - 223.x.x.x) diperuntukkan untuk jaringan kecil dengan maksimal 254 host.", answer: "c" },
+            { q: "11. Perangkat yang berfungsi menghubungkan dua jaringan yang berbeda subnet/network adalah...", options: { a: "Switch", b: "Hub", c: "Router", d: "Access Point" }, explanation: "Router berfungsi merutekan (routing) data antar jaringan yang memiliki subnet berbeda.", answer: "c" },
+            { q: "12. Kepanjangan dari LAN adalah...", options: { a: "Local Area Network", b: "Large Area Network", c: "Long Area Network", d: "Line Area Network" }, explanation: "LAN adalah singkatan dari Local Area Network.", answer: "a" },
+            { q: "13. Kepanjangan dari WAN adalah...", options: { a: "World Area Network", b: "Wide Area Network", c: "Web Area Network", d: "Wireless Area Network" }, explanation: "WAN adalah singkatan dari Wide Area Network.", answer: "b" },
+            { q: "14. Protokol standar yang digunakan dalam jaringan internet adalah...", options: { a: "IPX/SPX", b: "TCP/IP", c: "NetBEUI", d: "AppleTalk" }, explanation: "TCP/IP adalah suite protokol dasar yang menjadi standar pertukaran data di internet global.", answer: "b" },
+            { q: "15. Layanan yang menerjemahkan nama domain (seperti google.com) menjadi IP Address adalah...", options: { a: "DHCP", b: "DNS", c: "FTP", d: "HTTP" }, explanation: "DNS (Domain Name System) menerjemahkan nama domain yang mudah diingat manusia menjadi IP address.", answer: "b" },
+            { q: "16. Media transmisi jaringan yang tidak menggunakan kabel disebut...", options: { a: "Wired", b: "Wireless", c: "Fiber", d: "Coaxial" }, explanation: "Wireless adalah istilah untuk teknologi nirkabel (tanpa kabel) yang menggunakan gelombang radio.", answer: "b" },
+            { q: "17. Jenis kabel yang menggunakan cahaya sebagai media transmisi datanya adalah...", options: { a: "Kabel UTP", b: "Kabel STP", c: "Fiber Optic", d: "Coaxial" }, explanation: "Fiber Optic menggunakan serat kaca dan mentransmisikan data dalam bentuk cahaya yang sangat cepat.", answer: "c" },
+            { q: "18. Standar IEEE untuk jaringan nirkabel (Wi-Fi) adalah...", options: { a: "802.3", b: "802.11", c: "802.15", d: "802.16" }, explanation: "IEEE 802.11 adalah kode standar internasional untuk teknologi Wi-Fi / WLAN.", answer: "b" },
+            { q: "19. Lapisan pada OSI Model yang bertanggung jawab terhadap pengalamatan IP adalah...", options: { a: "Physical Layer", b: "Data Link Layer", c: "Network Layer", d: "Transport Layer" }, explanation: "Network Layer (Layer 3) menangani alamat logis yaitu IP Address.", answer: "c" },
+            { q: "20. Topologi jaringan yang menghubungkan setiap komputer membentuk satu lingkaran tertutup adalah...", options: { a: "Bus", b: "Star", c: "Ring", d: "Mesh" }, explanation: "Topologi Ring memiliki bentuk melingkar seperti cincin, data mengalir dalam satu arah.", answer: "c" },
+            { q: "21. Subnet mask default untuk IP Address Kelas C adalah...", options: { a: "255.0.0.0", b: "255.255.0.0", c: "255.255.255.0", d: "255.255.255.255" }, explanation: "Subnet mask default Kelas C adalah 255.255.255.0 (Prefix /24).", answer: "c" },
+            { q: "22. Alamat fisik dari sebuah antarmuka jaringan (Network Interface Card) disebut...", options: { a: "IP Address", b: "MAC Address", c: "Gateway", d: "Subnet Mask" }, explanation: "MAC Address adalah alamat fisik permanen yang tertanam di Network Interface Card.", answer: "b" },
+            { q: "23. Perangkat yang digunakan untuk memperkuat sinyal yang melemah akibat jarak yang jauh adalah...", options: { a: "Router", b: "Switch", c: "Repeater", d: "Modem" }, explanation: "Repeater digunakan untuk memperpanjang jangkauan jaringan dengan memperkuat sinyal yang mulai melemah.", answer: "c" },
+            { q: "24. Topologi yang menghubungkan semua komputer ke satu titik pusat (seperti switch) disebut...", options: { a: "Star", b: "Bus", c: "Ring", d: "Mesh" }, explanation: "Dalam Topologi Star, seluruh node komputer terhubung pada sebuah titik pusat (konsentrator) seperti Switch.", answer: "a" },
+            { q: "25. Konfigurasi kabel UTP jenis Straight digunakan untuk menghubungkan...", options: { a: "PC dengan PC", b: "Switch dengan Switch", c: "PC dengan Switch", d: "Router dengan Router" }, explanation: "Kabel Straight digunakan untuk menghubungkan dua perangkat yang BERBEDA jenis, contohnya PC ke Switch.", answer: "c" },
+            { q: "26. Konfigurasi kabel UTP jenis Crossover digunakan untuk menghubungkan...", options: { a: "PC dengan Switch", b: "PC dengan PC", c: "Router dengan Switch", d: "Switch dengan PC" }, explanation: "Kabel Crossover digunakan untuk menghubungkan perangkat SEJENIS, contohnya PC ke PC atau Switch ke Switch.", answer: "b" },
+            { q: "27. Urutan warna pin pertama pada standar pemasangan kabel UTP T568B adalah...", options: { a: "Putih Hijau", b: "Hijau", c: "Putih Orange", d: "Orange" }, explanation: "Standar T568B diawali dengan warna Putih Orange - Orange - Putih Hijau - Biru - Putih Biru - Hijau - Putih Coklat - Coklat.", answer: "c" },
+            { q: "28. Alamat IP loopback yang digunakan untuk menguji fungsionalitas TCP/IP di komputer lokal adalah...", options: { a: "192.168.1.1", b: "10.0.0.1", c: "127.0.0.1", d: "255.255.255.255" }, explanation: "127.0.0.1 adalah IP loopback address localhost untuk tes jaringan internal pada mesin itu sendiri.", answer: "c" },
+            { q: "29. Protokol yang memberikan alamat IP secara otomatis kepada klien disebut...", options: { a: "DNS", b: "DHCP", c: "FTP", d: "SMTP" }, explanation: "DHCP (Dynamic Host Configuration Protocol) memberikan IP secara otomatis pada perangkat yang terkoneksi.", answer: "b" },
+            { q: "30. Arsitektur jaringan di mana semua komputer memiliki kedudukan yang sama (bisa jadi client maupun server) disebut...", options: { a: "Client-Server", b: "Peer-to-Peer", c: "Mainframe", d: "Hybrid" }, explanation: "Dalam jaringan Peer-to-Peer, tidak ada server terpusat. Setiap komputer bisa membagi dan menerima layanan secara setara.", answer: "b" },
+            { q: "31. Protokol FTP umumnya digunakan untuk...", options: { a: "Transfer File", b: "Mengirim Email", c: "Browsing Web", d: "Chatting" }, explanation: "FTP (File Transfer Protocol) digunakan khusus untuk mentransfer file (upload/download) di jaringan.", answer: "a" },
+            { q: "32. Port default yang digunakan oleh layanan web HTTP adalah...", options: { a: "21", b: "25", c: "80", d: "443" }, explanation: "HTTP (Hypertext Transfer Protocol) menggunakan port 80 untuk lalu lintas web yang tidak dienkripsi.", answer: "c" },
+            { q: "33. Perintah untuk melihat konfigurasi IP Address pada sistem operasi Windows adalah...", options: { a: "ifconfig", b: "ipconfig", c: "ping", d: "traceroute" }, explanation: "Di Windows Command Prompt, \'ipconfig\' menampilkan detail IP Address pada setiap interface jaringan.", answer: "b" },
+            { q: "34. Internet merupakan contoh nyata dari implementasi jaringan...", options: { a: "LAN", b: "MAN", c: "WAN", d: "PAN" }, explanation: "Internet (Interconnected Network) menghubungkan seluruh perangkat dunia, merupakan skala tertinggi dari WAN.", answer: "c" },
+            { q: "35. Alat yang digunakan untuk menguji putus atau tidaknya kabel LAN (UTP) disebut...", options: { a: "Multimeter", b: "LAN Tester", c: "Tang Crimping", d: "Obeng" }, explanation: "LAN Tester digunakan untuk mengecek apakah sambungan pin-to-pin kabel UTP berfungsi dengan baik.", answer: "b" },
+            { q: "36. Alat yang digunakan untuk memasang konektor RJ-45 ke kabel UTP adalah...", options: { a: "Tang Potong", b: "LAN Tester", c: "Tang Crimping", d: "Solder" }, explanation: "Tang Crimping digunakan untuk menjepit atau \'mencrimping\' konektor RJ-45 pada kabel UTP.", answer: "c" },
+            { q: "37. Apabila lampu indikator pada port Switch tidak menyala saat dihubungkan ke PC, kemungkinan masalahnya adalah...", options: { a: "Kabel rusak/putus", b: "IP belum disetting", c: "Firewall aktif", d: "DNS salah" }, explanation: "Lampu indikator mati biasanya menandakan tidak adanya koneksi fisik dasar, seringkali karena kabel putus atau konektor longgar.", answer: "a" },
+            { q: "38. Salah satu contoh sistem operasi jaringan yang sering digunakan sebagai server adalah...", options: { a: "Windows 10", b: "Linux Ubuntu Server", c: "Android", d: "iOS" }, explanation: "Linux Ubuntu Server didesain khusus sebagai OS Jaringan (Server) karena kestabilan dan keamanannya.", answer: "b" },
+            { q: "39. Apakah kepanjangan dari MAN?", options: { a: "Metropolitan Area Network", b: "Main Area Network", c: "Medium Area Network", d: "Multiple Area Network" }, explanation: "MAN adalah singkatan dari Metropolitan Area Network.", answer: "a" },
+            { q: "40. Manakah yang termasuk perangkat output/periferal yang sering dibagikan dalam jaringan LAN?", options: { a: "RAM", b: "VGA Card", c: "Printer", d: "Keyboard" }, explanation: "Printer merupakan perangkat keras output yang dapat dipasang di jaringan (sharing printer) agar bisa digunakan bersama.", answer: "c" }
+        ];
+
+
+        // ==========================================
+        // NEW FEATURES LOGIC (TTS, PROGRESS, CMD, GLOSSARY)
+        // ==========================================
+
+        // PROGRESS COMPLETION
+        const Completion = {
+            tasks: { 'pengenalan': false, 'lan': false, 'man': false, 'wan': false, 'minigame': false, 'memorygame': false, 'kuis': false },
+            update(taskName) {
+                if (this.tasks[taskName] !== undefined && !this.tasks[taskName]) {
+                    this.tasks[taskName] = true;
+                    this.render();
+                }
+            },
+            render() {
+                const total = Object.keys(this.tasks).length;
+                const completed = Object.values(this.tasks).filter(v => v).length;
+                const pct = Math.round((completed / total) * 100);
+                
+                const pctEl = document.getElementById('completion-pct');
+                const fillEl = document.getElementById('completion-fill');
+                if (pctEl) pctEl.innerText = pct + '%';
+                if (fillEl) fillEl.style.width = pct + '%';
+
+                if (pct === 100 && !this.completedAll) {
+                    this.completedAll = true;
+                    setTimeout(() => {
+                        showToast('SELAMAT! Kamu telah menyelesaikan 100% Modul ini!', 'achievement', '🏆');
+                        Game.addXp(500, 'Penyelesaian 100% Modul');
+                        try { confetti({ particleCount: 200, spread: 100, origin: { y: 0.3 } }); } catch(e){}
+                    }, 1000);
+                }
+            }
+        };
+
+        // Override switchTab to track completion
+        const originalSwitchTab = switchTab;
+        switchTab = function(targetId) {
+            originalSwitchTab(targetId);
+            Completion.update(targetId);
+            // stop tts on tab change
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        };
+
+        // TEXT TO SPEECH (TTS)
+        function speakSection(sectionId) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Browser Anda tidak mendukung fitur Suara.', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+
+            let textToRead = "";
+            const elements = section.querySelectorAll('p, li, h3, h4');
+            elements.forEach(el => {
+                if (el.closest('.cmd-simulator') || el.closest('.evaluation-box')) return;
+                textToRead += el.innerText + ". ";
+            });
+
+            if(textToRead.trim() === "") {
+                 showToast('Tidak ada teks untuk dibaca.', 'error');
+                 return;
+            }
+
+            showToast('Membacakan materi...', 'info', '🔊');
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // CMD SIMULATOR
+        function handleCmd(event) {
+            if (event.key === 'Enter') {
+                const inputEl = document.getElementById('cmd-input-field');
+                const historyEl = document.getElementById('cmd-history');
+                const cmd = inputEl.value.trim();
+                
+                historyEl.innerHTML += `C:\\Users\\SiswaTKJ> ${cmd}<br>`;
+                inputEl.value = '';
+
+                if (cmd === '') return;
+
+                if (cmd.toLowerCase() === 'ping 192.168.1.1') {
+                    inputEl.disabled = true;
+                    historyEl.innerHTML += `Pinging 192.168.1.1 with 32 bytes of data:<br>`;
+                    
+                    let count = 0;
+                    const interval = setInterval(() => {
+                        historyEl.innerHTML += `Reply from 192.168.1.1: bytes=32 time<1ms TTL=64<br>`;
+                        count++;
+                        if(count === 4) {
+                            clearInterval(interval);
+                            historyEl.innerHTML += `<br>Ping statistics for 192.168.1.1:<br>    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),<br>Approximate round trip times in milli-seconds:<br>    Minimum = 0ms, Maximum = 1ms, Average = 0ms<br><br>`;
+                            inputEl.disabled = false;
+                            inputEl.focus();
+                            Game.addXp(50, 'Simulasi Ping Berhasil');
+                        }
+                    }, 800);
+                } else if (cmd.toLowerCase() === 'ipconfig') {
+                    historyEl.innerHTML += `<br>Windows IP Configuration<br><br>Ethernet adapter Ethernet:<br><br>   Connection-specific DNS Suffix  . :<br>   IPv4 Address. . . . . . . . . . . : 192.168.1.10<br>   Subnet Mask . . . . . . . . . . . : 255.255.255.0<br>   Default Gateway . . . . . . . . . : 192.168.1.1<br><br>`;
+                    Game.addXp(50, 'Menjalankan IPConfig');
+                } else if (cmd.toLowerCase() === 'clear' || cmd.toLowerCase() === 'cls') {
+                    historyEl.innerHTML = '';
+                } else {
+                    historyEl.innerHTML += `'${cmd}' is not recognized as an internal or external command,<br>operable program or batch file.<br><br>`;
+                }
+            }
+        }
+
+        
+        // ==========================================
+        // SIMULATION SYSTEM LOGIC
+        // ==========================================
+        let currentSimMode = 'lan';
+        let simIsRunning = false;
+
+        function setSimMode(mode) {
+            if (simIsRunning) return;
+            currentSimMode = mode;
+            
+            // Buttons
+            document.querySelectorAll('.sim-mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-sim-' + mode).classList.add('active');
+
+            // Views
+            document.querySelectorAll('.sim-view').forEach(view => view.classList.remove('active'));
+            document.getElementById('view-' + mode).classList.add('active');
+
+            // Reset lines
+            document.querySelectorAll('.sim-path').forEach(path => path.classList.remove('sim-path-active'));
+
+            logSim(`Mode diubah ke: ${mode.toUpperCase()}`, 'info');
+            Game.unlockAchievement('explorer', 'Penjelajah Simulasi');
+        }
+
+        function logSim(msg, type='info') {
+            const logger = document.getElementById('sim-logger');
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+            
+            const div = document.createElement('div');
+            div.className = 'sim-log-item';
+            div.innerHTML = `<span class="time">[${timeStr}]</span> <span class="${type}">${msg}</span>`;
+            
+            logger.appendChild(div);
+            logger.scrollTop = logger.scrollHeight;
+        }
+
+        function runSimulation() {
+            if (simIsRunning) return;
+            simIsRunning = true;
+            document.getElementById('sim-run-btn').disabled = true;
+
+            const packet = document.getElementById(`${currentSimMode}-packet`);
+            packet.style.opacity = '1';
+
+            if (currentSimMode === 'lan') {
+                logSim('PC A (Sender) memulai transmisi data...', 'info');
+                animatePacket(packet, document.getElementById('lan-p1'), 1000, () => {
+                    logSim('Paket tiba di SWITCH. Memeriksa MAC Address tujuan...', 'warning');
+                    document.getElementById('lan-p1').classList.add('sim-path-active');
+                    
+                    setTimeout(() => {
+                        logSim('SWITCH meneruskan paket ke PC C (Receiver).', 'info');
+                        animatePacket(packet, document.getElementById('lan-p3'), 1000, () => {
+                            logSim('Paket BERHASIL diterima oleh PC C.', 'success');
+                            document.getElementById('lan-p3').classList.add('sim-path-active');
+                            finishSimulation();
+                            Game.addXp(30, 'Simulasi LAN Berhasil');
+                        });
+                    }, 800);
+                });
+            } 
+            else if (currentSimMode === 'man') {
+                logSim('Kantor Pusat (A) mengirim data ke Kantor Cabang (B)...', 'info');
+                animatePacket(packet, document.getElementById('man-p1'), 1500, () => {
+                    logSim('Paket tiba di ISP/Metro Ethernet Backbone.', 'warning');
+                    document.getElementById('man-p1').classList.add('sim-path-active');
+                    
+                    setTimeout(() => {
+                        logSim('ISP me-routing paket menuju Router Cabang B.', 'info');
+                        animatePacket(packet, document.getElementById('man-p2'), 1500, () => {
+                            logSim('Paket BERHASIL tiba di jaringan lokal Kantor Cabang.', 'success');
+                            document.getElementById('man-p2').classList.add('sim-path-active');
+                            finishSimulation();
+                            Game.addXp(40, 'Simulasi MAN Berhasil');
+                        });
+                    }, 800);
+                });
+            }
+            else if (currentSimMode === 'wan') {
+                logSim('Indonesia memulai koneksi ke Server Amerika Serikat...', 'info');
+                logSim('Mengirim sinyal melalui Satelit Komunikasi...', 'warning');
+                animatePacket(packet, document.getElementById('wan-p1'), 2500, () => {
+                    logSim('Sinyal BERHASIL ditangkap oleh stasiun bumi Amerika Serikat.', 'success');
+                    document.getElementById('wan-p1').classList.add('sim-path-active');
+                    finishSimulation();
+                    Game.addXp(50, 'Simulasi WAN Berhasil');
+                });
+            }
+        }
+
+        function animatePacket(packetEl, pathEl, durationMs, callback) {
+            const length = pathEl.getTotalLength();
+            let start = null;
+
+            function step(timestamp) {
+                if (!start) start = timestamp;
+                const progress = timestamp - start;
+                const percent = Math.min(progress / durationMs, 1);
+                
+                const point = pathEl.getPointAtLength(percent * length);
+                packetEl.setAttribute('cx', point.x);
+                packetEl.setAttribute('cy', point.y);
+
+                if (progress < durationMs) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    if (callback) callback();
+                }
+            }
+            window.requestAnimationFrame(step);
+        }
+
+        function finishSimulation() {
+            setTimeout(() => {
+                simIsRunning = false;
+                document.getElementById('sim-run-btn').disabled = false;
+                document.querySelectorAll('.sim-packet').forEach(p => { p.style.opacity = '0'; p.setAttribute('cx', '0'); p.setAttribute('cy', '0'); });
+                document.querySelectorAll('.sim-path').forEach(p => p.classList.remove('sim-path-active'));
+                logSim('--- Koneksi Selesai ---', 'info');
+            }, 2000);
+        }
+
+        
+        // ==========================================
+        // CRIMPING GAME LOGIC
+        // ==========================================
+        let crimpedWires = [null, null, null, null, null, null, null, null];
+        const correctT568B = ['po', 'o', 'ph', 'b', 'pb', 'h', 'pc', 'c'];
+        let isCrimpingDone = false;
+
+        function renderCrimping() {
+            const slots = document.querySelectorAll('.rj45-pin-slot');
+            slots.forEach((slot, idx) => {
+                const colorCode = crimpedWires[idx];
+                if (colorCode) {
+                    slot.innerHTML = `<div class="wire-item color-${colorCode}"></div>`;
+                } else {
+                    slot.innerHTML = '';
+                }
+            });
+
+            // Update picks
+            document.querySelectorAll('.wire-pick').forEach(pick => {
+                const colorCode = pick.id.replace('wire-', '');
+                if (crimpedWires.includes(colorCode)) {
+                    pick.classList.add('used');
+                } else {
+                    pick.classList.remove('used');
+                }
+            });
+        }
+
+        function pickWire(colorCode) {
+            if (isCrimpingDone) return;
+            const emptyIdx = crimpedWires.indexOf(null);
+            if (emptyIdx !== -1) {
+                crimpedWires[emptyIdx] = colorCode;
+                renderCrimping();
+            } else {
+                showToast('Semua pin (8) sudah terisi! Tekan Tang Crimping untuk mengecek.', 'warning');
+            }
+        }
+
+        function removeWire(idx) {
+            if (isCrimpingDone) return;
+            if (crimpedWires[idx]) {
+                crimpedWires[idx] = null;
+                renderCrimping();
+            }
+        }
+
+        function resetCrimping() {
+            if (isCrimpingDone) return;
+            crimpedWires = [null, null, null, null, null, null, null, null];
+            renderCrimping();
+        }
+
+        function checkCrimping() {
+            if (isCrimpingDone) return;
+            
+            if (crimpedWires.includes(null)) {
+                showToast('Masukkan semua ke-8 kabel terlebih dahulu!', 'error');
+                return;
+            }
+
+            let isCorrect = true;
+            for (let i = 0; i < 8; i++) {
+                if (crimpedWires[i] !== correctT568B[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            if (isCorrect) {
+                isCrimpingDone = true;
+                showToast('CRIMPING BERHASIL! Susunan T568B Tepat!', 'success');
+                document.getElementById('btn-crimp').innerHTML = '<i class="fa-solid fa-check-double"></i> Crimping Sempurna!';
+                document.getElementById('btn-crimp').style.background = 'linear-gradient(135deg, #fbbf24, #d97706)';
+                
+                Game.addXp(500, 'Menyelesaikan Simulasi Crimping Kabel');
+                Game.unlockAchievement('crimping_master', 'Ahli Kabel (Crimping Master)');
+                
+                try {
+                    confetti({ particleCount: 150, spread: 80, origin: { y: 0.5 }, zIndex: 9999 });
+                } catch(e) {}
+            } else {
+                showToast('GAGAL! Susunan kabel salah. Periksa kembali urutan T568B.', 'error');
+                const board = document.querySelector('.crimping-board');
+                board.style.animation = 'shake 0.5s';
+                setTimeout(() => board.style.animation = '', 500);
+            }
+        }
+
+        // Add shake keyframe dynamically if not exists
+        if (!document.querySelector('#shake-style')) {
+            const style = document.createElement('style');
+            style.id = 'shake-style';
+            style.innerHTML = `
+                @keyframes shake {
+                    0% { transform: translateX(0); }
+                    25% { transform: translateX(-10px); }
+                    50% { transform: translateX(10px); }
+                    75% { transform: translateX(-10px); }
+                    100% { transform: translateX(0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // GLOSSARY
+        const dictionary = [
+            { term: 'Bandwidth', desc: 'Kapasitas maksimal jalur komunikasi untuk mentransfer data dalam hitungan detik.' },
+            { term: 'Client', desc: 'Komputer yang meminta layanan atau data dari server.' },
+            { term: 'Fiber Optic', desc: 'Kabel yang menggunakan serat kaca dan mentransmisikan data dalam bentuk cahaya.' },
+            { term: 'Gateway', desc: 'Gerbang atau titik keluar-masuk jaringan lokal ke jaringan luas (internet).' },
+            { term: 'IP Address', desc: 'Alamat numerik logis yang diberikan ke setiap perangkat di jaringan.' },
+            { term: 'LAN', desc: 'Local Area Network. Jaringan area lokal (ruangan, gedung).' },
+            { term: 'MAC Address', desc: 'Alamat fisik perangkat keras jaringan yang unik di seluruh dunia.' },
+            { term: 'MAN', desc: 'Metropolitan Area Network. Jaringan gabungan LAN berskala kota.' },
+            { term: 'Ping', desc: 'Perintah utilitas untuk menguji keterhubungan antara dua IP di jaringan.' },
+            { term: 'Router', desc: 'Perangkat cerdas yang menghubungkan dua atau lebih jaringan berbeda (routing).' },
+            { term: 'Server', desc: 'Komputer utama yang menyediakan data dan layanan untuk client.' },
+            { term: 'Switch', desc: 'Perangkat penghubung (konsentrator) pada jaringan LAN bertopologi Star.' },
+            { term: 'UTP', desc: 'Unshielded Twisted Pair. Kabel tembaga standar yang sering digunakan di LAN.' },
+            { term: 'WAN', desc: 'Wide Area Network. Jaringan area luas skala benua atau global.' }
+        ];
+
+        function toggleGlossary() {
+            document.getElementById('glossary-panel').classList.toggle('open');
+            renderGlossary();
+        }
+
+        function renderGlossary(filterText = '') {
+            const listEl = document.getElementById('glossary-list');
+            if(!listEl) return;
+            listEl.innerHTML = '';
+            
+            const filtered = dictionary.filter(item => 
+                item.term.toLowerCase().includes(filterText.toLowerCase()) || 
+                item.desc.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p style="color:var(--text-light);text-align:center;">Istilah tidak ditemukan.</p>';
+                return;
+            }
+
+            filtered.forEach(item => {
+                listEl.innerHTML += `
+                    <div class="glossary-item">
+                        <h4>${item.term}</h4>
+                        <p>${item.desc}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function filterGlossary() {
+            const val = document.getElementById('glossary-search-input').value;
+            renderGlossary(val);
+        }
+        
+        // Mark quiz done logic in submitQuiz
+        const originalSubmitQuiz = submitQuiz;
+        submitQuiz = function() {
+            originalSubmitQuiz();
+            if(quizCompleted) Completion.update('kuis');
+        };
+
+
+        // Generate Quiz HTML
+        const quizContainer = document.getElementById('quiz-container');
+        if(quizContainer) {
+            quizData.forEach((item, index) => {
+                const qNum = index + 1;
+                let optionsHtml = '';
+                for (let key in item.options) {
+                    optionsHtml += `
+                        <input type="radio" name="q${qNum}" id="q${qNum}${key}" value="${key}" class="option-input">
+                        <label for="q${qNum}${key}" class="option-label">${key.toUpperCase()}. ${item.options[key]}</label>
+                    `;
+                }
+                quizContainer.innerHTML += `
+                    <div class="quiz-card">
+                        <h4>${item.q}</h4>
+                        <div class="options-grid">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        let quizCompleted = false;
+
+        function submitQuiz() {
+            if(quizCompleted) {
+                showToast('Kamu sudah menyelesaikan ujian ini!', 'warning');
+                return;
+            }
+
+            let score = 0;
+            let answered = 0;
+            const pointPerQuestion = 100 / quizData.length;
+
+            // First check if all answered
+            quizData.forEach((item, index) => {
+                const qNum = index + 1;
+                if (document.querySelector(`input[name="q${qNum}"]:checked`)) answered++;
+            });
+
+            if (answered < quizData.length) {
+                showToast(`Mohon jawab semua pertanyaan! (Baru dijawab ${answered}/${quizData.length})`, 'error');
+                return;
+            }
+
+            // Calculate and show evaluations
+            quizData.forEach((item, index) => {
+                const qNum = index + 1;
+                const selected = document.querySelector(`input[name="q${qNum}"]:checked`);
+                const card = document.querySelectorAll('.quiz-card')[index];
+                
+                // Disable all inputs
+                const inputs = card.querySelectorAll('input');
+                inputs.forEach(input => input.disabled = true);
+                
+                if (selected.value === item.answer) {
+                    score += pointPerQuestion;
+                    card.style.borderColor = 'var(--success)';
+                    card.style.backgroundColor = '#f0fdf4';
+                    selected.nextElementSibling.style.backgroundColor = '#d1fae5';
+                    selected.nextElementSibling.style.color = '#065f46';
+                } else {
+                    card.style.borderColor = 'var(--accent)';
+                    card.style.backgroundColor = '#fff1f2';
+                    selected.nextElementSibling.style.backgroundColor = '#ffe4e6';
+                    selected.nextElementSibling.style.color = '#9f1239';
+                    
+                    const correctLabel = document.querySelector(`input[id="q${qNum}${item.answer}"]`).nextElementSibling;
+                    correctLabel.style.border = '2px solid var(--success)';
+                    correctLabel.style.backgroundColor = '#d1fae5';
+                    
+                    const evalBox = document.createElement('div');
+                    evalBox.className = 'evaluation-box';
+                    evalBox.style.borderLeft = '4px solid var(--accent)';
+                    evalBox.innerHTML = `<strong>Jawaban Salah.</strong><br>Jawaban yang benar: <strong>${item.answer.toUpperCase()}. ${item.options[item.answer]}</strong><br><span style="color:var(--text-light); font-size: 0.9em; margin-top:5px; display:inline-block;"><i class="fa-solid fa-lightbulb text-amber-500"></i> <em>Penjelasan: ${item.explanation}</em></span>`;
+                    card.appendChild(evalBox);
+                }
+            });
+
+            score = Math.round(score);
+            quizCompleted = true;
+            
+            const resultBox = document.getElementById('quiz-result');
+            const resultTitle = document.getElementById('qr-title');
+            const resultDesc = document.getElementById('qr-desc');
+            
+            resultBox.classList.remove('hidden');
+
+            if (score > 80) {
+                resultBox.style.borderColor = 'var(--success)';
+                resultBox.style.backgroundColor = '#ecfdf5';
+                resultTitle.style.color = '#065f46';
+                resultTitle.innerHTML = '🎉 LULUS DENGAN SEMPURNA!';
+                resultDesc.innerHTML = `Skor kamu: <strong>${score}</strong> (Benar ${Math.round(score/2.5)}/40). Luar biasa!`;
+                
+                Game.addXp(1500, 'Nilai Sempurna Ujian Akhir (40 Soal)');
+                Game.unlockAchievement('exam_perfect', 'Cum Laude Networking');
+                
+                confetti({ particleCount: 300, spread: 120, origin: {y: 0.6} });
+            } else if (score >= 60) {
+                resultBox.style.borderColor = 'var(--warning)';
+                resultBox.style.backgroundColor = '#fffbeb';
+                resultTitle.style.color = '#b45309';
+                resultTitle.innerHTML = '👍 LULUS!';
+                resultDesc.innerHTML = `Skor kamu: <strong>${score}</strong> (Benar ${Math.round(score/2.5)}/40). Pemahaman dasar sudah baik.`;
+                
+                Game.addXp(800, 'Lulus Ujian Akhir');
+            } else {
+                resultBox.style.borderColor = 'var(--accent)';
+                resultBox.style.backgroundColor = '#fff1f2';
+                resultTitle.style.color = '#be123c';
+                resultTitle.innerHTML = '📚 BELAJAR LAGI YUK!';
+                resultDesc.innerHTML = `Skor kamu: <strong>${score}</strong> (Benar ${Math.round(score/2.5)}/40). Ayo baca ulang materi LAN, MAN, dan WAN.`;
+                
+                Game.addXp(200, 'Partisipasi Ujian (40 Soal)');
+            }
+            
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+</body>
+</html>
